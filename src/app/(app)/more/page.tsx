@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
+import { getTheme } from "@/lib/theme-server";
+import { ThemePicker } from "@/components/theme-picker";
 
 function Avatar({ name, size }: { name: string; size: "lg" | "sm" }) {
   const dimensions = size === "lg" ? "h-14 w-14 text-xl" : "h-10 w-10 text-base";
@@ -24,6 +26,8 @@ export default async function MorePage() {
 
   if (!user) redirect("/login");
 
+  const theme = await getTheme();
+
   const { data: profiles } = await supabase
     .from("profiles")
     .select("id, display_name");
@@ -40,8 +44,10 @@ export default async function MorePage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-5 pb-32 pt-[max(2rem,env(safe-area-inset-top))] md:pt-10">
       <header>
-        <h1 className="font-display text-3xl text-cream">More</h1>
-        <p className="mt-1 text-sm text-cream/60">Your account and your space.</p>
+        <h1 className="font-display text-3xl text-canvas">More</h1>
+        <p className="mt-1 text-sm text-canvas/60">
+          Your account, your look and your space.
+        </p>
       </header>
 
       <section className="paper flex items-center gap-4 p-5">
@@ -49,6 +55,16 @@ export default async function MorePage() {
         <div className="min-w-0">
           <p className="font-display text-xl text-plum">{myName}</p>
           <p className="truncate text-sm text-muted">{user.email}</p>
+        </div>
+      </section>
+
+      <section className="paper p-5">
+        <h2 className="font-display text-xl text-plum">Appearance</h2>
+        <p className="mt-1 text-sm text-muted">
+          Saved on this phone, so each of you can pick your own.
+        </p>
+        <div className="mt-4">
+          <ThemePicker current={theme} />
         </div>
       </section>
 

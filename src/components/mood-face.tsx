@@ -165,8 +165,18 @@ export function MoodFace({
     >
       <defs>
         <radialGradient id={`${uid}-body`} cx="0.36" cy="0.3" r="0.85" fx="0.32" fy="0.24">
-          <stop offset="0" stopColor={from} stopOpacity={glass ? 0.45 : 1} />
-          <stop offset="1" stopColor={to} stopOpacity={glass ? 0.12 : 1} />
+                    <stop
+            offset="0"
+            stopColor={from}
+            style={glass ? { stopColor: "var(--glass-tint)" } : undefined}
+            stopOpacity={glass ? 0.45 : 1}
+          />
+          <stop
+            offset="1"
+            stopColor={to}
+            style={glass ? { stopColor: "var(--glass-tint)" } : undefined}
+            stopOpacity={glass ? 0.12 : 1}
+          />
         </radialGradient>
         <radialGradient id={`${uid}-shade`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0.62" stopColor="#2a0f24" stopOpacity="0" />
@@ -212,8 +222,8 @@ export function MoodFace({
           cy="24"
           r="21.5"
           fill="none"
-          stroke="#fff"
-          strokeOpacity="0.3"
+          style={{ stroke: "var(--glass-tint)" }}
+          strokeOpacity="0.5"
           strokeWidth="1"
         />
       )}

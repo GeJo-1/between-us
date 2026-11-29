@@ -84,8 +84,8 @@ export function PartnerHero({
       </div>
 
       <div className="relative px-5 pt-[max(1.5rem,env(safe-area-inset-top))] text-center">
-        <p className="text-sm text-cream/60">{date}</p>
-        <h1 className="mt-1 font-display text-3xl leading-tight text-cream">
+        <p className="text-sm text-canvas/60">{date}</p>
+        <h1 className="mt-1 font-display text-3xl leading-tight text-canvas">
           {greeting}
         </h1>
 
@@ -110,42 +110,42 @@ export function PartnerHero({
 
           <motion.div
             aria-hidden="true"
-            className="mt-1 h-2.5 w-24 rounded-full bg-black/35 blur-[6px]"
+            className="mt-1 h-2.5 w-24 rounded-full bg-black/30 blur-[6px]"
             animate={{ scaleX: [1, 0.8, 1], opacity: [0.5, 0.28, 0.5] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
           />
 
           {mood && moodLabel ? (
             <>
-              <p className="mt-4 text-sm text-cream/60">
+              <p className="mt-4 text-sm text-canvas/60">
                 {partnerName} is feeling
               </p>
-              <p className="font-display text-4xl leading-tight text-cream">
+              <p className="font-display text-4xl leading-tight text-canvas">
                 {moodLabel}
               </p>
               {moodAgo && (
-                <p className="mt-1 text-sm text-cream/50">{moodAgo}</p>
+                <p className="mt-1 text-sm text-canvas/50">{moodAgo}</p>
               )}
-              {energy && <EnergyDots level={energy} dark />}
+              {energy && <EnergyDots level={energy} onCanvas />}
               {note && (
-                <p className="mt-4 max-w-xs font-hand text-3xl leading-snug text-cream/90">
+                <p className="mt-4 max-w-xs font-hand text-3xl leading-snug text-canvas/90">
                   {note}
                 </p>
               )}
             </>
           ) : (
             <>
-              <p className="mt-4 font-display text-3xl leading-tight text-cream">
+              <p className="mt-4 font-display text-3xl leading-tight text-canvas">
                 {partnerName}
               </p>
-              <p className="mt-1 text-cream/60">
+              <p className="mt-1 text-canvas/60">
                 Hasn&apos;t checked in yet. No rush.
               </p>
             </>
           )}
 
           {status && (
-            <div className="mt-5 flex max-w-full items-center gap-3 rounded-full bg-white/10 py-2 pl-2 pr-5 text-left ring-1 ring-white/15">
+            <div className="mt-5 flex max-w-full items-center gap-3 rounded-full bg-canvas/10 py-2 pl-2 pr-5 text-left ring-1 ring-canvas/15">
               <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
                 {free && (
                   <motion.span
@@ -162,10 +162,10 @@ export function PartnerHero({
                   <StatusIcon status={status.key} size={18} />
                 </span>
               </span>
-              <span className="min-w-0 text-sm text-cream">
+              <span className="min-w-0 text-sm text-canvas">
                 {status.label} until {status.until}
                 {status.note && (
-                  <span className="block font-hand text-xl leading-tight text-cream/80">
+                  <span className="block font-hand text-xl leading-tight text-canvas/80">
                     {status.note}
                   </span>
                 )}

@@ -4,10 +4,10 @@ import { motion } from "motion/react";
 
 export function EnergyDots({
   level,
-  dark = false,
+  onCanvas = false,
 }: {
   level: number;
-  dark?: boolean;
+  onCanvas?: boolean;
 }) {
   return (
     <div
@@ -15,20 +15,14 @@ export function EnergyDots({
       role="img"
       aria-label={`Energy ${level} out of 5`}
     >
-      <span className={`text-xs ${dark ? "text-cream/60" : "text-muted"}`}>
+      <span className={`text-xs ${onCanvas ? "text-canvas/60" : "text-muted"}`}>
         Energy
       </span>
       {[1, 2, 3, 4, 5].map((n) => (
         <motion.span
           key={n}
           className={`h-2.5 w-2.5 rounded-full ${
-            n <= level
-              ? dark
-                ? "bg-gold"
-                : "bg-rose"
-              : dark
-                ? "bg-white/20"
-                : "bg-line"
+            n <= level ? "bg-rose" : onCanvas ? "bg-canvas/20" : "bg-line"
           }`}
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}

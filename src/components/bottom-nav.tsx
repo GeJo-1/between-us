@@ -39,7 +39,7 @@ export function BottomNav() {
                 )}
                 <span
                   className={`relative flex flex-col items-center gap-0.5 transition-colors ${
-                    active ? "text-cream" : "text-cream/50"
+                    active ? "text-dock-on" : "text-dock-ink"
                   }`}
                 >
                   <Icon size={22} strokeWidth={active ? 2 : 1.7} />

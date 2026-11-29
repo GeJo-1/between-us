@@ -14,10 +14,10 @@ export default function LoginPage() {
             <MoodFace mood={null} size={96} />
           </div>
         </div>
-        <h1 className="mt-6 font-display text-5xl leading-tight text-cream">
+        <h1 className="mt-6 font-display text-5xl leading-tight text-canvas">
           Between Us
         </h1>
-        <p className="mt-2 text-cream/60">
+        <p className="mt-2 text-canvas/60">
           A little space for everything that makes us, us.
         </p>
       </div>
