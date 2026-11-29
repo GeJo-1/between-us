@@ -14,6 +14,7 @@ import {
 import { AffectionCard } from "@/components/affection-card";
 import { AffectionFeed } from "@/components/affection-feed";
 import { CheckInCard } from "@/components/check-in-card";
+import { LiveRefresh } from "@/components/live-refresh";
 import { PartnerHero } from "@/components/partner-hero";
 import { StatusCard } from "@/components/status-card";
 import { signOut } from "./login/actions";
@@ -71,6 +72,8 @@ export default async function Home() {
 
   return (
     <div className="mx-auto w-full max-w-md md:pt-6">
+      <LiveRefresh />
+
       <PartnerHero
         date={todayLabel()}
         greeting={`${getGreeting()}, ${me?.display_name ?? "love"}`}
