@@ -4,12 +4,13 @@ import { useActionState } from "react";
 import { signIn } from "./actions";
 
 const inputClass =
-"well rounded-2xl px-4 py-3.5 text-base text-ink outline-none transition focus:ring-2 focus:ring-rose/40"
+  "well rounded-2xl px-4 py-3.5 text-base text-ink outline-none transition focus:ring-2 focus:ring-rose/40";
+
 export function LoginForm() {
   const [state, action, pending] = useActionState(signIn, null);
 
   return (
-    <form action={action} className="mt-10 flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5 text-sm text-muted">
         Email
         <input

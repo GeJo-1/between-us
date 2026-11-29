@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#4a1f3d",
+  themeColor: "#2a0f24",
 };
 
 export default function RootLayout({
@@ -34,6 +34,10 @@ export default function RootLayout({
       className={`${figtree.variable} ${youngSerif.variable} ${caveat.variable}`}
     >
       <body className="min-h-dvh">
+        <div aria-hidden="true" className="ambient">
+          <div className="dust" />
+          <div className="dust dust-twinkle" />
+        </div>
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

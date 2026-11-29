@@ -66,7 +66,7 @@ export function PartnerHero({
       onPointerMove={onMove}
       onPointerLeave={reset}
       onPointerCancel={reset}
-      className="hero relative overflow-hidden rounded-b-[2.5rem] pb-16 md:rounded-t-[2.5rem]"
+      className="relative pb-10"
     >
       <div
         aria-hidden="true"

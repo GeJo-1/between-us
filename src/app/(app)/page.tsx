@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getMood } from "@/lib/moods";
 import { getStatus } from "@/lib/statuses";
@@ -17,7 +16,6 @@ import { CheckInCard } from "@/components/check-in-card";
 import { LiveRefresh } from "@/components/live-refresh";
 import { PartnerHero } from "@/components/partner-hero";
 import { StatusCard } from "@/components/status-card";
-import { signOut } from "./login/actions";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -96,7 +94,7 @@ export default async function Home() {
         }
       />
 
-      <main className="relative z-10 -mt-8 flex flex-col gap-5 px-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
+        <main className="flex flex-col gap-5 px-5 pb-32">
         <AffectionFeed partnerName={partnerName} items={feedItems} />
 
         <CheckInCard partnerName={partnerName} />
@@ -114,16 +112,6 @@ export default async function Home() {
               : null
           }
         />
-
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="mx-auto flex items-center gap-2 py-3 text-sm text-muted"
-          >
-            <LogOut size={16} />
-            Sign out
-          </button>
-        </form>
       </main>
     </div>
   );
