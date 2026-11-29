@@ -3,26 +3,20 @@ import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getMood } from "@/lib/moods";
 import { getStatus } from "@/lib/statuses";
-import { timeAgo, untilLabel } from "@/lib/time";
+import {
+  getGreeting,
+  hoursAgoIso,
+  nowIso,
+  timeAgo,
+  todayLabel,
+  untilLabel,
+} from "@/lib/time";
+import { AffectionCard } from "@/components/affection-card";
+import { AffectionFeed } from "@/components/affection-feed";
 import { CheckInCard } from "@/components/check-in-card";
 import { PartnerHero } from "@/components/partner-hero";
 import { StatusCard } from "@/components/status-card";
 import { signOut } from "./login/actions";
-
-const timeZone = "Africa/Accra";
-
-function getGreeting() {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", {
-      hour: "numeric",
-      hour12: false,
-      timeZone,
-    }).format(new Date())
-  );
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
 
 export default async function Home() {
   const supabase = await createClient();
@@ -53,7 +47,21 @@ export default async function Home() {
   const { data: statuses } = await supabase
     .from("current_statuses")
     .select("user_id, status, note, expires_at")
-    .gt("expires_at", new Date().toISOString());
+    .gt("expires_at", nowIso());
+
+  const { data: affections } = await supabase
+    .from("affection_events")
+    .select("id, kind, created_at")
+    .neq("sender_id", user.id)
+    .gte("created_at", hoursAgoIso(24))
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  const feedItems = (affections ?? []).map((item) => ({
+    id: item.id,
+    kind: item.kind,
+    ago: timeAgo(item.created_at),
+  }));
 
   const myStatus = statuses?.find((s) => s.user_id === user.id);
   const theirStatus = statuses?.find((s) => s.user_id !== user.id);
@@ -61,17 +69,10 @@ export default async function Home() {
   const theirMood = theirs ? getMood(theirs.mood) : null;
   const partnerName = partner?.display_name ?? "Your person";
 
-  const today = new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone,
-  }).format(new Date());
-
   return (
     <div className="mx-auto w-full max-w-md md:pt-6">
       <PartnerHero
-        date={today}
+        date={todayLabel()}
         greeting={`${getGreeting()}, ${me?.display_name ?? "love"}`}
         partnerName={partnerName}
         mood={theirs?.mood ?? null}
@@ -93,7 +94,11 @@ export default async function Home() {
       />
 
       <main className="relative z-10 -mt-8 flex flex-col gap-5 px-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
+        <AffectionFeed partnerName={partnerName} items={feedItems} />
+
         <CheckInCard partnerName={partnerName} />
+
+        <AffectionCard partnerName={partnerName} />
 
         <StatusCard
           current={

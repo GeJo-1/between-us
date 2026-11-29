@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { MOODS } from "@/lib/moods";
+import { AFFECTIONS } from "@/lib/affection";
 import { DURATIONS, STATUSES, expiryFor } from "@/lib/statuses";
 
 export async function sendCheckIn(
@@ -114,4 +115,27 @@ export async function clearStatus(): Promise<{ ok: true } | { error: string }> {
 
   revalidatePath("/");
   return { ok: true };
+}
+
+export async function sendAffection(
+  kind: string
+): Promise<{ id: string } | { error: string }> {
+  if (!AFFECTIONS.some((item) => item.key === kind)) {
+    return { error: "That isn't one of the options." };
+  }
+
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("affection_events")
+    .insert({ kind })
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    return { error: "Couldn't send that. Try again in a moment." };
+  }
+
+  revalidatePath("/");
+  return { id: data.id };
 }
