@@ -69,41 +69,30 @@ export function CheckInCard({ partnerName }: { partnerName: string }) {
   }
 
   return (
-    <section className="rounded-3xl border border-line bg-paper p-5 shadow-[0_10px_30px_-12px_rgba(74,31,61,0.18)]">
+    <section className="paper p-5">
       <h2 className="font-display text-xl text-plum">How are you today?</h2>
       <p className="mt-1 text-sm text-muted">One tap and it&apos;s sent.</p>
 
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
+      <div className="mt-5 grid grid-cols-3 gap-3">
         {MOODS.map((mood) => {
           const selected = sentMood === mood.key;
           return (
-            <motion.button
+            <button
               key={mood.key}
               type="button"
               disabled={pending}
               onClick={() => pickMood(mood.key)}
-              whileTap={{ scale: 0.9 }}
-              whileHover={{ y: -2 }}
-              className={`relative flex flex-col items-center gap-1.5 rounded-2xl bg-blush px-2 pb-2.5 pt-3 text-xs transition-colors disabled:opacity-60 ${
-                selected ? "text-cream" : "text-plum"
-              }`}
+              data-selected={selected}
+              className="key flex flex-col items-center gap-1.5 px-2 pb-3 pt-3.5 text-xs disabled:opacity-60"
             >
-              {selected && (
-                <motion.span
-                  layoutId="mood-selected"
-                  className="absolute inset-0 rounded-2xl bg-plum"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
-              )}
               <motion.span
-                className="relative"
-                animate={{ scale: selected ? 1.15 : 1 }}
+                animate={{ scale: selected ? 1.1 : 1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 15 }}
               >
-                <MoodFace mood={mood.key} size={40} />
+                <MoodFace mood={mood.key} size={44} />
               </motion.span>
-              <span className="relative">{mood.label}</span>
-            </motion.button>
+              {mood.label}
+            </button>
           );
         })}
       </div>
@@ -119,7 +108,7 @@ export function CheckInCard({ partnerName }: { partnerName: string }) {
           key={sentId}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative mt-4 border-t border-line pt-4"
+          className="relative mt-5 border-t border-line pt-4"
         >
           <HeartBurst />
 
@@ -159,7 +148,7 @@ export function CheckInCard({ partnerName }: { partnerName: string }) {
                 transition={{ duration: 0.3 }}
                 className="overflow-hidden"
               >
-                <div className="flex flex-col gap-4 px-1 pb-1 pt-4">
+                <div className="flex flex-col gap-4 px-1 pb-2 pt-4">
                   <div>
                     <p className="text-sm text-muted">Energy (optional)</p>
                     <div className="mt-2 flex items-center gap-2">
@@ -172,10 +161,10 @@ export function CheckInCard({ partnerName }: { partnerName: string }) {
                           aria-pressed={energy === level}
                           whileTap={{ scale: 0.85 }}
                           onClick={() => setEnergy(energy === level ? null : level)}
-                          className={`h-9 w-9 rounded-full border text-sm transition-colors ${
+                          className={`h-9 w-9 rounded-full text-sm transition-colors ${
                             energy !== null && level <= energy
-                              ? "border-rose bg-rose text-cream"
-                              : "border-line bg-paper text-muted"
+                              ? "chip-on"
+                              : "well text-muted"
                           }`}
                         >
                           {level}
@@ -192,19 +181,18 @@ export function CheckInCard({ partnerName }: { partnerName: string }) {
                       onChange={(event) => setNote(event.target.value)}
                       maxLength={500}
                       rows={3}
-                      className="rounded-2xl border border-line bg-paper px-4 py-3 text-base text-ink outline-none transition focus:border-rose focus:ring-2 focus:ring-rose/20"
+                      className="well rounded-2xl px-4 py-3 text-base text-ink outline-none transition focus:ring-2 focus:ring-rose/40"
                     />
                   </label>
 
-                  <motion.button
+                  <button
                     type="button"
                     disabled={pending}
                     onClick={saveDetails}
-                    whileTap={{ scale: 0.97 }}
-                    className="rounded-full bg-plum px-6 py-3.5 text-base font-medium text-cream disabled:opacity-60"
+                    className="key-plum px-6 py-3.5 text-base font-medium disabled:opacity-60"
                   >
                     {pending ? "Saving..." : "Save"}
-                  </motion.button>
+                  </button>
                 </div>
               </motion.div>
             )}

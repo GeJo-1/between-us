@@ -2,11 +2,11 @@ import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getMood } from "@/lib/moods";
-import { timeAgo } from "@/lib/time";
+import { getStatus } from "@/lib/statuses";
+import { timeAgo, untilLabel } from "@/lib/time";
 import { CheckInCard } from "@/components/check-in-card";
-import { EnergyDots } from "@/components/energy-dots";
-import { MoodFaceFloat } from "@/components/mood-face";
-import { Reveal } from "@/components/reveal";
+import { PartnerHero } from "@/components/partner-hero";
+import { StatusCard } from "@/components/status-card";
 import { signOut } from "./login/actions";
 
 const timeZone = "Africa/Accra";
@@ -34,8 +34,8 @@ export default async function Home() {
   if (!user) redirect("/login");
 
   const { data: profiles } = await supabase
-  .from("profiles")
-  .select("id, display_name");
+    .from("profiles")
+    .select("id, display_name");
 
   const me = profiles?.find((p) => p.id === user.id);
   const partner = profiles?.find((p) => p.id !== user.id);
@@ -50,8 +50,16 @@ export default async function Home() {
         .maybeSingle()
     : { data: null };
 
+  const { data: statuses } = await supabase
+    .from("current_statuses")
+    .select("user_id, status, note, expires_at")
+    .gt("expires_at", new Date().toISOString());
+
+  const myStatus = statuses?.find((s) => s.user_id === user.id);
+  const theirStatus = statuses?.find((s) => s.user_id !== user.id);
+  const theirStatusInfo = theirStatus ? getStatus(theirStatus.status) : null;
   const theirMood = theirs ? getMood(theirs.mood) : null;
-  const partnerName = partner?.display_name ?? "your person";
+  const partnerName = partner?.display_name ?? "Your person";
 
   const today = new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
@@ -61,67 +69,54 @@ export default async function Home() {
   }).format(new Date());
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]">
-      <Reveal>
-        <header>
-          <p className="text-sm text-muted">{today}</p>
-          <h1 className="font-display text-4xl leading-tight text-plum">
-            {getGreeting()}, {me?.display_name ?? "love"}
-          </h1>
-        </header>
-      </Reveal>
+    <div className="mx-auto w-full max-w-md md:pt-6">
+      <PartnerHero
+        date={today}
+        greeting={`${getGreeting()}, ${me?.display_name ?? "love"}`}
+        partnerName={partnerName}
+        mood={theirs?.mood ?? null}
+        moodLabel={theirMood?.label ?? null}
+        moodAgo={theirs ? timeAgo(theirs.created_at) : null}
+        energy={theirs?.energy ?? null}
+        note={theirs?.note ?? null}
+        status={
+          theirStatus && theirStatusInfo
+            ? {
+                key: theirStatusInfo.key,
+                label: theirStatusInfo.label,
+                tone: theirStatusInfo.tone,
+                note: theirStatus.note,
+                until: untilLabel(theirStatus.expires_at),
+              }
+            : null
+        }
+      />
 
-      <Reveal delay={0.1}>
-        <section className="rounded-3xl border border-line bg-linear-to-br from-paper to-blush/50 p-6 shadow-[0_10px_30px_-12px_rgba(74,31,61,0.18)]">
-          <p className="text-xs uppercase tracking-widest text-rose">
-            {partnerName} today
-          </p>
-
-          {theirs && theirMood ? (
-            <>
-              <div className="mt-4 flex items-center gap-4">
-                <MoodFaceFloat mood={theirs.mood} size={64} />
-                <div>
-                  <p className="font-display text-3xl text-plum">
-                    {theirMood.label}
-                  </p>
-                  <p className="text-sm text-muted">
-                    {timeAgo(theirs.created_at)}
-                  </p>
-                </div>
-              </div>
-
-              {theirs.energy && <EnergyDots level={theirs.energy} />}
-
-              {theirs.note && (
-                <p className="mt-4 font-hand text-2xl leading-snug text-ink">
-                  {theirs.note}
-                </p>
-              )}
-            </>
-          ) : (
-            <p className="mt-3 text-muted">
-              {partnerName} hasn&apos;t checked in yet. No rush.
-            </p>
-          )}
-        </section>
-      </Reveal>
-
-      <Reveal delay={0.2}>
+      <main className="relative z-10 -mt-8 flex flex-col gap-5 px-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <CheckInCard partnerName={partnerName} />
-      </Reveal>
 
-      <Reveal delay={0.3} className="mt-auto">
+        <StatusCard
+          current={
+            myStatus
+              ? {
+                  status: myStatus.status,
+                  note: myStatus.note,
+                  expiresAt: myStatus.expires_at,
+                }
+              : null
+          }
+        />
+
         <form action={signOut}>
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-paper px-6 py-3.5 text-sm text-muted transition active:scale-95"
+            className="mx-auto flex items-center gap-2 py-3 text-sm text-muted"
           >
             <LogOut size={16} />
             Sign out
           </button>
         </form>
-      </Reveal>
-    </main>
+      </main>
+    </div>
   );
 }

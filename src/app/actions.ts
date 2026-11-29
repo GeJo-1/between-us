@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { MOODS } from "@/lib/moods";
+import { DURATIONS, STATUSES, expiryFor } from "@/lib/statuses";
 
 export async function sendCheckIn(
   mood: string
@@ -49,6 +50,66 @@ export async function addCheckInDetails(
 
   if (error) {
     return { error: "Couldn't save that. Try again in a moment." };
+  }
+
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function setStatus(
+  status: string,
+  duration: string,
+  note: string
+): Promise<{ expiresAt: string } | { error: string }> {
+  if (!STATUSES.some((item) => item.key === status)) {
+    return { error: "That isn't one of the options." };
+  }
+
+  const choice = DURATIONS.find((item) => item.key === duration);
+  if (!choice) {
+    return { error: "That isn't a valid length of time." };
+  }
+
+  const expiresAt = expiryFor(choice.key).toISOString();
+  const cleanNote = note.trim().slice(0, 140);
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("current_statuses").upsert(
+    {
+      status,
+      note: cleanNote || null,
+      expires_at: expiresAt,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" }
+  );
+
+  if (error) {
+    return { error: "Couldn't update that. Try again in a moment." };
+  }
+
+  revalidatePath("/");
+  return { expiresAt };
+}
+
+export async function clearStatus(): Promise<{ ok: true } | { error: string }> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "You've been signed out. Please sign in again." };
+  }
+
+  const { error } = await supabase
+    .from("current_statuses")
+    .delete()
+    .eq("user_id", user.id);
+
+  if (error) {
+    return { error: "Couldn't clear that. Try again in a moment." };
   }
 
   revalidatePath("/");

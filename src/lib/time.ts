@@ -16,3 +16,16 @@ export function timeAgo(iso: string) {
 
   return "just now";
 }
+
+export function untilLabel(iso: string) {
+  const time = new Intl.DateTimeFormat("en-GB", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Africa/Accra",
+  })
+    .format(new Date(iso))
+    .toLowerCase();
+
+  return time === "12:00 am" ? "midnight" : time;
+}

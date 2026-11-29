@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --cream: #fbf6ee;
+  --cream: #f6ecdf;
   --paper: #fffdf8;
   --plum: #4a1f3d;
+  --plum-deep: #2a0f24;
   --rose: #c9707f;
   --blush: #f4e1df;
+  --gold: #e9c27a;
   --ink: #2b2326;
   --muted: #7a6a6e;
   --line: #eadfd3;
@@ -15,13 +17,15 @@
   --color-cream: var(--cream);
   --color-paper: var(--paper);
   --color-plum: var(--plum);
+  --color-plum-deep: var(--plum-deep);
   --color-rose: var(--rose);
   --color-blush: var(--blush);
+  --color-gold: var(--gold);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-young-serif), Georgia, serif;
   --font-hand: var(--font-caveat), cursive;
 }
 
@@ -30,6 +34,113 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.29 0 0 0 0 0.12 0 0 0 0 0.24 0 0 0 0.14 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+button:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .paper {
+    border-radius: 1.75rem;
+    background: linear-gradient(180deg, #fffefb 0%, var(--paper) 100%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgba(234, 223, 211, 0.9),
+      0 1px 1px rgba(74, 31, 61, 0.05),
+      0 6px 12px -4px rgba(74, 31, 61, 0.08),
+      0 24px 40px -18px rgba(74, 31, 61, 0.22);
+  }
+
+  .well {
+    background: #f4eadd;
+    box-shadow:
+      inset 0 2px 5px rgba(74, 31, 61, 0.14),
+      0 1px 0 #fff;
+  }
+
+  .key {
+    border-radius: 1.25rem;
+    color: var(--plum);
+    background: linear-gradient(180deg, #fffaf6 0%, #f6dcdb 100%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -2px 3px rgba(201, 112, 127, 0.18),
+      0 3px 0 #dfb9bb,
+      0 10px 16px -8px rgba(74, 31, 61, 0.35);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+
+  .key:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -2px 3px rgba(201, 112, 127, 0.18),
+      0 0 0 #dfb9bb,
+      0 3px 6px -4px rgba(74, 31, 61, 0.35);
+  }
+
+  .key[data-selected="true"] {
+    color: var(--cream);
+    background: linear-gradient(180deg, #7a3a63 0%, var(--plum) 100%);
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.25),
+      0 0 0 var(--plum-deep),
+      0 4px 8px -4px rgba(42, 15, 36, 0.5);
+  }
+
+  .key-plum {
+    border-radius: 9999px;
+    color: var(--cream);
+    background: linear-gradient(180deg, #7a3a63 0%, var(--plum) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 3px 0 var(--plum-deep),
+      0 12px 20px -8px rgba(42, 15, 36, 0.55);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+
+  .key-plum:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 0 0 var(--plum-deep),
+      0 4px 8px -6px rgba(42, 15, 36, 0.5);
+  }
+
+  .chip-on {
+    color: var(--cream);
+    background: linear-gradient(180deg, #d98593 0%, var(--rose) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 2px 0 #a8566a,
+      0 8px 12px -6px rgba(168, 86, 106, 0.6);
+  }
+
+  .hero {
+    background:
+      radial-gradient(90% 60% at 50% 30%, #7d3b66 0%, transparent 70%),
+      linear-gradient(180deg, #4a1f3d 0%, #2d1027 100%);
+    box-shadow:
+      0 30px 50px -28px rgba(42, 15, 36, 0.7),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
