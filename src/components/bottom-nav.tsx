@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { Ellipsis, House, MessageCircle, type LucideIcon } from "lucide-react";
+import { ChatUnreadDot } from "@/components/chat/chat-unread-dot";
 
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Home", icon: House },
@@ -43,7 +44,15 @@ export function BottomNav() {
                     active ? "text-dock-on" : "text-dock-ink"
                   }`}
                 >
-                  <Icon size={22} strokeWidth={active ? 2 : 1.7} />
+                  <span className="relative">
+                    <Icon size={22} strokeWidth={active ? 2 : 1.7} />
+                    {href === "/chat" && (
+                      <ChatUnreadDot
+                        chatPath="/chat"
+                        className="absolute -right-1.5 -top-1"
+                      />
+                    )}
+                  </span>
                   {label}
                 </span>
               </Link>
