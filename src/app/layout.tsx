@@ -55,6 +55,7 @@ export async function generateViewport(): Promise<Viewport> {
     width: "device-width",
     initialScale: 1,
     viewportFit: "cover",
+    interactiveWidget: "resizes-content",
     themeColor: themeInfo(theme).bar,
   };
 }

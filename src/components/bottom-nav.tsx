@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Ellipsis, House, type LucideIcon } from "lucide-react";
+import { Ellipsis, House, MessageCircle, type LucideIcon } from "lucide-react";
 
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Home", icon: House },
+  { href: "/chat", label: "Chat", icon: MessageCircle },
   { href: "/more", label: "More", icon: Ellipsis },
 ];
 

@@ -1,17 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMood } from "@/lib/moods";
-import { getStatus } from "@/lib/statuses";
-import {
-  getGreeting,
-  hoursAgoIso,
-  nowIso,
-  timeAgo,
-  todayLabel,
-  untilLabel,
-} from "@/lib/time";
+import { nowIso, timeAgo, todayLabel } from "@/lib/time";
 import { AffectionCard } from "@/components/affection-card";
-import { AffectionFeed } from "@/components/affection-feed";
 import { CheckInCard } from "@/components/check-in-card";
 import { LiveRefresh } from "@/components/live-refresh";
 import { PartnerHero } from "@/components/partner-hero";
@@ -30,13 +21,12 @@ export default async function Home() {
     .from("profiles")
     .select("id, display_name");
 
-  const me = profiles?.find((p) => p.id === user.id);
   const partner = profiles?.find((p) => p.id !== user.id);
 
   const { data: theirs } = partner
     ? await supabase
         .from("check_ins")
-        .select("mood, energy, note, created_at")
+        .select("mood, created_at")
         .eq("user_id", partner.id)
         .order("created_at", { ascending: false })
         .limit(1)
@@ -48,23 +38,7 @@ export default async function Home() {
     .select("user_id, status, note, expires_at")
     .gt("expires_at", nowIso());
 
-  const { data: affections } = await supabase
-    .from("affection_events")
-    .select("id, kind, created_at")
-    .neq("sender_id", user.id)
-    .gte("created_at", hoursAgoIso(24))
-    .order("created_at", { ascending: false })
-    .limit(5);
-
-  const feedItems = (affections ?? []).map((item) => ({
-    id: item.id,
-    kind: item.kind,
-    ago: timeAgo(item.created_at),
-  }));
-
   const myStatus = statuses?.find((s) => s.user_id === user.id);
-  const theirStatus = statuses?.find((s) => s.user_id !== user.id);
-  const theirStatusInfo = theirStatus ? getStatus(theirStatus.status) : null;
   const theirMood = theirs ? getMood(theirs.mood) : null;
   const partnerName = partner?.display_name ?? "Your person";
 
@@ -74,29 +48,13 @@ export default async function Home() {
 
       <PartnerHero
         date={todayLabel()}
-        greeting={`${getGreeting()}, ${me?.display_name ?? "love"}`}
         partnerName={partnerName}
         mood={theirs?.mood ?? null}
         moodLabel={theirMood?.label ?? null}
         moodAgo={theirs ? timeAgo(theirs.created_at) : null}
-        energy={theirs?.energy ?? null}
-        note={theirs?.note ?? null}
-        status={
-          theirStatus && theirStatusInfo
-            ? {
-                key: theirStatusInfo.key,
-                label: theirStatusInfo.label,
-                tone: theirStatusInfo.tone,
-                note: theirStatus.note,
-                until: untilLabel(theirStatus.expires_at),
-              }
-            : null
-        }
       />
 
-        <main className="flex flex-col gap-5 px-5 pb-32">
-        <AffectionFeed partnerName={partnerName} items={feedItems} />
-
+      <main className="flex flex-col gap-5 px-5 pb-32">
         <CheckInCard partnerName={partnerName} />
 
         <AffectionCard partnerName={partnerName} />

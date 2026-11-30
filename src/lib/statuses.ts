@@ -1,5 +1,6 @@
 export const STATUSES = [
   { key: "free_to_talk", label: "Free to talk", tone: "#7fb89a" },
+  { key: "can_i_call_you", label: "Can I call you?", tone: "#6fb7c4" },
   { key: "working", label: "Working", tone: "#8fa8d4" },
   { key: "busy", label: "Busy", tone: "#e39a8a" },
   { key: "resting", label: "Resting", tone: "#b9a8dc" },

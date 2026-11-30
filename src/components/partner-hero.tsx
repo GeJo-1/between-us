@@ -1,40 +1,27 @@
 "use client";
 
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { EnergyDots } from "@/components/energy-dots";
 import { MoodFace, moodTone } from "@/components/mood-face";
-import { StatusIcon } from "@/components/status-icon";
-
-type HeroStatus = {
-  key: string;
-  label: string;
-  tone: string;
-  note: string | null;
-  until: string;
-};
 
 type Props = {
   date: string;
-  greeting: string;
   partnerName: string;
   mood: string | null;
   moodLabel: string | null;
   moodAgo: string | null;
-  energy: number | null;
-  note: string | null;
-  status: HeroStatus | null;
+  // Kept optional so older callers still compile. No longer shown here.
+  greeting?: string;
+  energy?: number | null;
+  note?: string | null;
+  status?: unknown;
 };
 
 export function PartnerHero({
   date,
-  greeting,
   partnerName,
   mood,
   moodLabel,
   moodAgo,
-  energy,
-  note,
-  status,
 }: Props) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -48,7 +35,6 @@ export function PartnerHero({
   const glowX = useTransform(sx, [-0.5, 0.5], [26, -26]);
 
   const tone = mood ? moodTone(mood) : "#b86a9c";
-  const free = status?.key === "free_to_talk";
 
   function onMove(event: React.PointerEvent<HTMLElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -66,7 +52,7 @@ export function PartnerHero({
       onPointerMove={onMove}
       onPointerLeave={reset}
       onPointerCancel={reset}
-      className="relative pb-10"
+      className="relative pb-8"
     >
       <div
         aria-hidden="true"
@@ -85,9 +71,6 @@ export function PartnerHero({
 
       <div className="relative px-5 pt-[max(1.5rem,env(safe-area-inset-top))] text-center">
         <p className="text-sm text-canvas/60">{date}</p>
-        <h1 className="mt-1 font-display text-3xl leading-tight text-canvas">
-          {greeting}
-        </h1>
 
         <div
           className="mt-6 flex flex-col items-center"
@@ -126,12 +109,6 @@ export function PartnerHero({
               {moodAgo && (
                 <p className="mt-1 text-sm text-canvas/50">{moodAgo}</p>
               )}
-              {energy && <EnergyDots level={energy} onCanvas />}
-              {note && (
-                <p className="mt-4 max-w-xs font-hand text-3xl leading-snug text-canvas/90">
-                  {note}
-                </p>
-              )}
             </>
           ) : (
             <>
@@ -142,35 +119,6 @@ export function PartnerHero({
                 Hasn&apos;t checked in yet. No rush.
               </p>
             </>
-          )}
-
-          {status && (
-            <div className="mt-5 flex max-w-full items-center gap-3 rounded-full bg-canvas/10 py-2 pl-2 pr-5 text-left ring-1 ring-canvas/15">
-              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
-                {free && (
-                  <motion.span
-                    className="absolute inset-0 rounded-full"
-                    style={{ backgroundColor: status.tone }}
-                    animate={{ scale: [1, 1.7], opacity: [0.5, 0] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
-                  />
-                )}
-                <span
-                  className="relative flex h-9 w-9 items-center justify-center rounded-full text-plum-deep"
-                  style={{ backgroundColor: status.tone }}
-                >
-                  <StatusIcon status={status.key} size={18} />
-                </span>
-              </span>
-              <span className="min-w-0 text-sm text-canvas">
-                {status.label} until {status.until}
-                {status.note && (
-                  <span className="block font-hand text-xl leading-tight text-canvas/80">
-                    {status.note}
-                  </span>
-                )}
-              </span>
-            </div>
           )}
         </div>
       </div>

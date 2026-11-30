@@ -8,12 +8,14 @@ import {
   Laptop,
   Moon,
   PhoneCall,
+  PhoneIncoming,
   Sofa,
   type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   free_to_talk: PhoneCall,
+  can_i_call_you: PhoneIncoming,
   working: Laptop,
   busy: Hourglass,
   resting: Sofa,

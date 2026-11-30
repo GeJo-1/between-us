@@ -57,8 +57,10 @@ export function StatusCard({ current }: { current: Current }) {
       <p className="mt-1 text-sm text-muted">One tap. It clears itself.</p>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        {STATUSES.map((item) => {
+        {STATUSES.map((item, index) => {
           const selected = status === item.key;
+          const isLonelyLast =
+            STATUSES.length % 2 === 1 && index === STATUSES.length - 1;
           return (
             <button
               key={item.key}
@@ -66,7 +68,9 @@ export function StatusCard({ current }: { current: Current }) {
               disabled={pending}
               onClick={() => save(item.key, duration, note)}
               data-selected={selected}
-              className="key flex items-center gap-2.5 px-3 py-3 text-left text-sm disabled:opacity-60"
+              className={`key flex items-center gap-2.5 px-3 py-3 text-left text-sm disabled:opacity-60 ${
+                isLonelyLast ? "col-span-2" : ""
+              }`}
             >
               <span
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
