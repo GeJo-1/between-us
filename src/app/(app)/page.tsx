@@ -2,10 +2,12 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMood } from "@/lib/moods";
 import { nowIso, timeAgo, todayLabel } from "@/lib/time";
+import { noteDateKey } from "@/lib/notes";
 import { AffectionCard } from "@/components/affection-card";
 import { CheckInCard } from "@/components/check-in-card";
 import { LiveRefresh } from "@/components/live-refresh";
 import { PartnerHero } from "@/components/partner-hero";
+import { SomethingForYou } from "@/components/something-for-you";
 import { StatusCard } from "@/components/status-card";
 
 export default async function Home() {
@@ -38,6 +40,14 @@ export default async function Home() {
     .select("user_id, status, note, expires_at")
     .gt("expires_at", nowIso());
 
+  const { data: notes } = await supabase
+    .from("morning_notes")
+    .select("id, sender_id, body, read_at")
+    .eq("note_date", noteDateKey());
+
+  const theirNote = notes?.find((n) => n.sender_id !== user.id);
+  const myNote = notes?.find((n) => n.sender_id === user.id);
+
   const myStatus = statuses?.find((s) => s.user_id === user.id);
   const theirMood = theirs ? getMood(theirs.mood) : null;
   const partnerName = partner?.display_name ?? "Your person";
@@ -52,6 +62,28 @@ export default async function Home() {
         mood={theirs?.mood ?? null}
         moodLabel={theirMood?.label ?? null}
         moodAgo={theirs ? timeAgo(theirs.created_at) : null}
+      />
+
+      <SomethingForYou
+        partnerName={partnerName}
+        theirs={
+          theirNote
+            ? {
+                id: theirNote.id,
+                body: theirNote.body,
+                read: Boolean(theirNote.read_at),
+              }
+            : null
+        }
+        mine={
+          myNote
+            ? {
+                id: myNote.id,
+                body: myNote.body,
+                read: Boolean(myNote.read_at),
+              }
+            : null
+        }
       />
 
       <main className="flex flex-col gap-5 px-5 pb-32">
