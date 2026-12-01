@@ -3,12 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Ellipsis, House, MessageCircle, type LucideIcon } from "lucide-react";
+import {
+  Ellipsis,
+  House,
+  Images,
+  MessageCircle,
+  NotebookPen,
+  type LucideIcon,
+} from "lucide-react";
 import { ChatUnreadDot } from "@/components/chat/chat-unread-dot";
 
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Home", icon: House },
+  { href: "/album", label: "Album", icon: Images },
   { href: "/chat", label: "Chat", icon: MessageCircle },
+  { href: "/notes", label: "Notes", icon: NotebookPen },
   { href: "/more", label: "More", icon: Ellipsis },
 ];
 

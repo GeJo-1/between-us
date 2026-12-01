@@ -4,10 +4,11 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-const TABLES = ["check_ins", "current_statuses", "morning_notes", "reminders"];
+const HOME_TABLES = ["check_ins", "current_statuses", "morning_notes", "reminders"];
 
-export function LiveRefresh() {
+export function LiveRefresh({ tables = HOME_TABLES }: { tables?: string[] }) {
   const router = useRouter();
+  const key = tables.join(",");
 
   useEffect(() => {
     const supabase = createClient();
@@ -19,9 +20,9 @@ export function LiveRefresh() {
       timer = setTimeout(() => router.refresh(), 300);
     }
 
-    const channel = supabase.channel("home-live");
+    const channel = supabase.channel(`live-${key}`);
 
-    for (const table of TABLES) {
+    for (const table of key.split(",")) {
       channel.on(
         "postgres_changes",
         { event: "*", schema: "public", table },
@@ -52,7 +53,7 @@ export function LiveRefresh() {
       document.removeEventListener("visibilitychange", onVisible);
       supabase.removeChannel(channel);
     };
-  }, [router]);
+  }, [router, key]);
 
   return null;
 }
