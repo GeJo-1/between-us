@@ -70,7 +70,7 @@ export function CheckInCard({ partnerName }: { partnerName: string }) {
 
   return (
     <section className="paper p-5">
-      <h2 className="font-display text-xl text-plum">How are you today?</h2>
+      <h2 className="font-display text-xl text-plum">How are you feeling?</h2>
       <p className="mt-1 text-sm text-muted">One tap and it&apos;s sent.</p>
 
       <div className="mt-5 grid grid-cols-3 gap-3">

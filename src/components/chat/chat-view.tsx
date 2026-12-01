@@ -17,6 +17,7 @@ import { Composer } from "@/components/chat/composer";
 import { MessageRow } from "@/components/chat/message-row";
 import { useNow } from "@/lib/use-now";
 import { removeMedia } from "@/lib/chat-media";
+import { newId } from "@/lib/uuid";
 import {
   EDIT_WINDOW_MS,
   MESSAGE_COLUMNS,
@@ -52,7 +53,9 @@ export function ChatView({
   const atBottom = useRef(true);
   const restoreFrom = useRef<number | null>(null);
 
-  const [messages, setMessages] = useState<LocalMessage[]>(initialMessages);
+  const [messages, setMessages] = useState<LocalMessage[]>(() =>
+    initialMessages.filter((m) => !Number.isNaN(Date.parse(m.created_at)))
+  );
   const [reactions, setReactions] = useState<Reaction[]>(initialReactions);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -75,7 +78,7 @@ export function ChatView({
     [messages]
   );
 
-    const partnerMood = useMemo(() => {
+  const partnerMood = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
       const m = messages[i];
       if (m.sender_id === meId || m.kind !== "checkin") continue;
@@ -224,7 +227,7 @@ export function ChatView({
 
   function flashNotice(text: string) {
     setNotice(text);
-    setTimeout(() => setNotice(null), 2600);
+    setTimeout(() => setNotice(null), 3600);
   }
 
   function handleScroll() {
@@ -248,7 +251,27 @@ export function ChatView({
       .select(MESSAGE_COLUMNS)
       .single();
 
+    // The message may already be saved (a reply got lost). Treat that as sent.
+    if (error && error.code === "23505") {
+      const { data: existing } = await supabase
+        .from("messages")
+        .select(MESSAGE_COLUMNS)
+        .eq("id", message.id)
+        .maybeSingle();
+
+      if (existing) {
+        setMessages((prev) => mergeMessage(prev, existing as Message));
+        return;
+      }
+    }
+
     if (error || !data) {
+      console.error("Send failed:", error);
+      flashNotice(
+        error?.message
+          ? `Not sent: ${error.message.slice(0, 120)}`
+          : "Not sent. Check your connection."
+      );
       setMessages((prev) =>
         prev.map((m) => (m.id === message.id ? { ...m, status: "failed" } : m))
       );
@@ -260,7 +283,7 @@ export function ChatView({
 
   async function send(text: string) {
     const message: LocalMessage = {
-      id: crypto.randomUUID(),
+      id: newId(),
       sender_id: meId,
       kind: "text",
       body: text,
@@ -279,7 +302,7 @@ export function ChatView({
     await deliver(message);
   }
 
-    async function refreshAfterMedia() {
+  async function refreshAfterMedia() {
     const { data } = await createClient()
       .from("messages")
       .select(MESSAGE_COLUMNS)
@@ -290,7 +313,7 @@ export function ChatView({
     setScrollSignal((n) => n + 1);
   }
 
-      function mediaSent(row: Message) {
+  function mediaSent(row: Message) {
     if (Number.isNaN(Date.parse(row.created_at))) {
       console.warn("Media message came back without a valid created_at:", row);
       void refreshAfterMedia();
@@ -302,7 +325,7 @@ export function ChatView({
     setScrollSignal((n) => n + 1);
   }
 
-    async function clearMessages(ids: string[]) {
+  async function clearMessages(ids: string[]) {
     if (ids.length === 0) return;
     const gone = new Set(ids);
 
@@ -319,6 +342,7 @@ export function ChatView({
       );
 
     if (error) {
+      console.error("Clear failed:", error);
       flashNotice("Couldn't clear that. Try again.");
       void refreshAfterMedia();
     }
@@ -335,6 +359,7 @@ export function ChatView({
     const { error } = await createClient().rpc("clear_my_chat");
 
     if (error) {
+      console.error("Clear all failed:", error);
       flashNotice("Couldn't clear the chat. Try again.");
       void refreshAfterMedia();
       return;
@@ -376,7 +401,6 @@ export function ChatView({
   }
 
   function retry(message: LocalMessage) {
-
     const again: LocalMessage = { ...message, status: "sending" };
     setMessages((prev) => mergeMessage(prev, again));
     void deliver(again);
@@ -416,7 +440,7 @@ export function ChatView({
 
   async function remove(message: LocalMessage) {
     setActiveId(null);
-        const before = message;
+    const before = message;
     const isMedia = message.kind === "image" || message.kind === "voice";
     const mediaPath =
       isMedia && typeof message.meta?.path === "string"
@@ -442,7 +466,7 @@ export function ChatView({
       .update({ deleted_at: new Date().toISOString() })
       .eq("id", message.id);
 
-        if (error) {
+    if (error) {
       setMessages((prev) => prev.map((m) => (m.id === message.id ? before : m)));
       flashNotice("Couldn't delete that. Try again.");
       return;
@@ -548,7 +572,7 @@ export function ChatView({
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-md flex-col">
-            <header className="shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <header className="shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="chat-header flex items-center gap-3.5 px-4 py-3">
           <span className="relative shrink-0">
             <span className="chat-avatar flex h-12 w-12 items-center justify-center rounded-full font-display text-xl text-cream">
@@ -575,9 +599,10 @@ export function ChatView({
             </p>
           </div>
 
-                    <button
+          <button
             type="button"
             aria-label="Select messages to clear"
+            title="Select messages"
             onClick={() => startSelect()}
             className="chat-heart flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition active:scale-90"
           >
@@ -586,7 +611,7 @@ export function ChatView({
         </div>
       </header>
 
-        <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
         <div aria-hidden="true" className="chat-backdrop text-canvas">
           <span className="chat-orb chat-orb-a" />
           <span className="chat-orb chat-orb-b" />
@@ -598,7 +623,8 @@ export function ChatView({
           onClick={() => setActiveId(null)}
           role="log"
           aria-live="polite"
-          className="scrollbar-none relative z-10 h-full overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-4 pt-2"        >
+          className="scrollbar-none relative z-10 h-full overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-4 pt-2"
+        >
           <div ref={contentRef} className="flex min-h-full flex-col">
             {hasMore && (
               <div className="flex justify-center pb-2">
@@ -647,7 +673,7 @@ export function ChatView({
                   ? "You"
                   : partnerName
                 : partnerName;
-                const canEdit =
+              const canEdit =
                 mine &&
                 m.kind === "text" &&
                 !m.deleted_at &&
@@ -684,7 +710,7 @@ export function ChatView({
                     onDelete={remove}
                     onReact={react}
                     onJump={jumpTo}
-                                        onRetry={retry}
+                    onRetry={retry}
                     onDiscard={discard}
                     selecting={selecting}
                     selected={selectedIds.has(m.id)}
@@ -735,7 +761,7 @@ export function ChatView({
         </AnimatePresence>
       </div>
 
-            {selecting && (
+      {selecting && (
         <div className="shrink-0 px-3 pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] pt-2">
           <div className="paper flex flex-col gap-2.5 rounded-[1.75rem]! p-3">
             {confirmAll ? (
@@ -808,18 +834,18 @@ export function ChatView({
       )}
 
       <div className={selecting ? "hidden" : "shrink-0"}>
-      <Composer
-        key={editing?.id ?? "compose"}
-        replyTo={replyTo}
-        replyName={composerReplyName}
-        meId={meId}
-        editing={editing}
-        focusSignal={focusSignal}
-        onMediaSent={mediaSent}
-        onSend={(text) => void send(text)}
-        onSaveEdit={(id, text) => void saveEdit(id, text)}
-        onCancel={cancelCompose}
-      />
+        <Composer
+          key={editing?.id ?? "compose"}
+          replyTo={replyTo}
+          replyName={composerReplyName}
+          meId={meId}
+          editing={editing}
+          focusSignal={focusSignal}
+          onMediaSent={mediaSent}
+          onSend={(text) => void send(text)}
+          onSaveEdit={(id, text) => void saveEdit(id, text)}
+          onCancel={cancelCompose}
+        />
       </div>
     </div>
   );

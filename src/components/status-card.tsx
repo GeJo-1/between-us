@@ -2,51 +2,39 @@
 
 import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { X } from "lucide-react";
-import { DURATIONS, STATUSES, type DurationKey } from "@/lib/statuses";
-import { untilLabel } from "@/lib/time";
+import { Check } from "lucide-react";
+import { STATUSES, getStatus } from "@/lib/statuses";
 import { StatusIcon } from "@/components/status-icon";
-import { clearStatus, setStatus } from "@/app/actions";
+import { sendStatus } from "@/app/status-actions";
 
-type Current = {
-  status: string;
-  note: string | null;
-  expiresAt: string;
-} | null;
-
-export function StatusCard({ current }: { current: Current }) {
+export function StatusCard({ partnerName }: { partnerName: string }) {
   const [pending, startTransition] = useTransition();
-  const [status, setStatusKey] = useState<string | null>(current?.status ?? null);
-  const [expiresAt, setExpiresAt] = useState<string | null>(
-    current?.expiresAt ?? null
-  );
-  const [duration, setDuration] = useState<DurationKey>("3h");
-  const [note, setNote] = useState(current?.note ?? "");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [sentKey, setSentKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  function save(nextStatus: string, nextDuration: DurationKey, nextNote: string) {
+  const chosen = selected ? getStatus(selected) : null;
+  const sent = sentKey ? getStatus(sentKey) : null;
+
+  function pick(key: string) {
     setError(null);
-    startTransition(async () => {
-      const result = await setStatus(nextStatus, nextDuration, nextNote);
-      if ("error" in result) {
-        setError(result.error);
-        return;
-      }
-      setStatusKey(nextStatus);
-      setExpiresAt(result.expiresAt);
-    });
+    setSentKey(null);
+    setSelected((current) => (current === key ? null : key));
   }
 
-  function clear() {
+  function send() {
+    if (!selected) return;
+    const key = selected;
     setError(null);
     startTransition(async () => {
-      const result = await clearStatus();
+      const result = await sendStatus(key, note);
       if ("error" in result) {
         setError(result.error);
         return;
       }
-      setStatusKey(null);
-      setExpiresAt(null);
+      setSentKey(key);
+      setSelected(null);
       setNote("");
     });
   }
@@ -54,20 +42,23 @@ export function StatusCard({ current }: { current: Current }) {
   return (
     <section className="paper p-5">
       <h2 className="font-display text-xl text-plum">Where are you at?</h2>
-      <p className="mt-1 text-sm text-muted">One tap. It clears itself.</p>
+      <p className="mt-1 text-sm text-muted">
+        Pick one and add a note if you like.
+      </p>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
         {STATUSES.map((item, index) => {
-          const selected = status === item.key;
+          const isSelected = selected === item.key;
           const isLonelyLast =
             STATUSES.length % 2 === 1 && index === STATUSES.length - 1;
+
           return (
             <button
               key={item.key}
               type="button"
               disabled={pending}
-              onClick={() => save(item.key, duration, note)}
-              data-selected={selected}
+              onClick={() => pick(item.key)}
+              data-selected={isSelected}
               className={`key flex items-center gap-2.5 px-3 py-3 text-left text-sm disabled:opacity-60 ${
                 isLonelyLast ? "col-span-2" : ""
               }`}
@@ -75,7 +66,7 @@ export function StatusCard({ current }: { current: Current }) {
               <span
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
                 style={{
-                  backgroundColor: selected
+                  backgroundColor: isSelected
                     ? "rgba(255,255,255,0.16)"
                     : `${item.tone}55`,
                 }}
@@ -95,69 +86,70 @@ export function StatusCard({ current }: { current: Current }) {
       )}
 
       <AnimatePresence initial={false}>
-        {status && expiresAt && (
+        {chosen && (
           <motion.div
+            key="compose"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3 }}
             className="overflow-hidden"
           >
-            <div className="mt-5 flex flex-col gap-4 border-t border-line px-1 pb-2 pt-4">
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-plum">Set until {untilLabel(expiresAt)}</p>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={clear}
-                  className="flex items-center gap-1 text-sm text-rose disabled:opacity-60"
+            <div className="mt-5 flex flex-col gap-3 border-t border-line px-1 pb-1 pt-4">
+              <div className="flex items-center gap-2.5 text-sm text-plum">
+                <span
+                  className="flex h-7 w-7 items-center justify-center rounded-full"
+                  style={{ backgroundColor: `${chosen.tone}55` }}
                 >
-                  <X size={15} />
-                  Clear
-                </button>
+                  <StatusIcon status={chosen.key} size={15} />
+                </span>
+                {chosen.label}
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {DURATIONS.map((item) => (
-                  <motion.button
-                    key={item.key}
-                    type="button"
-                    disabled={pending}
-                    whileTap={{ scale: 0.93 }}
-                    onClick={() => {
-                      setDuration(item.key);
-                      save(status, item.key, note);
-                    }}
-                    className={`rounded-full px-4 py-2 text-sm transition-colors disabled:opacity-60 ${
-                      duration === item.key ? "chip-on" : "well text-muted"
-                    }`}
-                  >
-                    {item.label}
-                  </motion.button>
-                ))}
-              </div>
+              <label className="flex flex-col gap-1.5 text-sm text-muted">
+                A short note (optional)
+                <input
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      send();
+                    }
+                  }}
+                  enterKeyHint="send"
+                  maxLength={140}
+                  placeholder="Anything you'd like to add?"
+                  className="well rounded-2xl px-4 py-3 text-base text-ink outline-none transition focus:ring-2 focus:ring-rose/40"
+                />
+              </label>
 
-              <div className="flex items-end gap-2">
-                <label className="flex flex-1 flex-col gap-1.5 text-sm text-muted">
-                  A short note (optional)
-                  <input
-                    value={note}
-                    onChange={(event) => setNote(event.target.value)}
-                    maxLength={140}
-                    placeholder="Back around 7"
-                    className="well rounded-2xl px-4 py-3 text-base text-ink outline-none transition focus:ring-2 focus:ring-rose/40"
-                  />
-                </label>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => save(status, duration, note)}
-                  className="key-plum px-5 py-3 text-sm font-medium disabled:opacity-60"
-                >
-                  Save
-                </button>
-              </div>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={send}
+                className="key-plum px-6 py-3.5 text-base font-medium disabled:opacity-60"
+              >
+                {pending ? "Sending..." : "Send status"}
+              </button>
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {sent && !chosen && (
+          <motion.div
+            key="sent"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-sm text-plum"
+          >
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose text-cream">
+              <Check size={14} strokeWidth={3} />
+            </span>
+            {sent.label} sent. {partnerName} will see it in the chat.
           </motion.div>
         )}
       </AnimatePresence>

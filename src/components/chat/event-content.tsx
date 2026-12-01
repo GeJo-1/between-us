@@ -6,7 +6,6 @@ import { getMood } from "@/lib/moods";
 import { getStatus } from "@/lib/statuses";
 import { AFFECTIONS } from "@/lib/affection";
 import { AffectionIcon } from "@/components/affection-icon";
-import { untilLabel } from "@/lib/time";
 import {
   readAffection,
   readCheckIn,
@@ -23,7 +22,7 @@ export function eventTone(message: LocalMessage) {
     return info ? moodTone(info.mood) : FALLBACK_TONE;
   }
 
-    if (message.kind === "status") {
+  if (message.kind === "status") {
     const info = readStatus(message.meta);
     return (info && getStatus(info.status)?.tone) ?? FALLBACK_TONE;
   }
@@ -54,14 +53,8 @@ function Energy({ level }: { level: number }) {
   );
 }
 
-export function EventContent({
-  message,
-  mine,
-}: {
-  message: LocalMessage;
-  mine: boolean;
-}) {
-    if (message.kind === "affection") {
+export function EventContent({ message }: { message: LocalMessage }) {
+  if (message.kind === "affection") {
     const key = readAffection(message.meta);
     const item = AFFECTIONS.find((entry) => entry.key === key);
 
@@ -149,11 +142,6 @@ export function EventContent({
           <p className="font-display text-xl leading-tight text-plum">
             {status.label}
           </p>
-          {mine && info.expires_at && (
-            <p className="text-xs text-muted">
-              until {untilLabel(info.expires_at)}
-            </p>
-          )}
         </div>
       </div>
 

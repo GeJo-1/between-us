@@ -2,11 +2,14 @@
 
 import {
   BellOff,
+  Briefcase,
   CloudRain,
   Footprints,
   Hourglass,
+  House,
   Laptop,
   Moon,
+  Navigation,
   PhoneCall,
   PhoneIncoming,
   Sofa,
@@ -16,6 +19,9 @@ import {
 const ICONS: Record<string, LucideIcon> = {
   free_to_talk: PhoneCall,
   can_i_call_you: PhoneIncoming,
+  heading_home: Navigation,
+  got_home_safely: House,
+  got_to_work: Briefcase,
   working: Laptop,
   busy: Hourglass,
   resting: Sofa,

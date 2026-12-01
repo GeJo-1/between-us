@@ -72,7 +72,7 @@ export default async function MorePage() {
         <h2 className="font-display text-xl text-plum">
           {space?.name ?? "Between Us"}
         </h2>
-        <p className="mt-1 text-sm text-muted">Private to the two of you.</p>
+        <p className="mt-1 text-sm text-muted">Private to just us.</p>
 
         <ul className="mt-4 flex flex-col gap-3">
           <li className="flex items-center gap-3">

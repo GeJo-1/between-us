@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { newId } from "@/lib/uuid";
 
 const BUCKET = "chat-media";
 const urlCache = new Map<string, { url: string; expires: number }>();
@@ -113,7 +114,7 @@ export async function uploadMedia(
     throw new Error("Couldn't reach the chat. Try again.");
   }
 
-  const path = `${spaceId}/${userId}/${crypto.randomUUID()}.${ext}`;
+  const path = `${spaceId}/${userId}/${newId()}.${ext}`;
   const { error } = await supabase.storage
     .from(BUCKET)
     .upload(path, blob, { contentType, cacheControl: "31536000" });

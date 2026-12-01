@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMood } from "@/lib/moods";
-import { nowIso, timeAgo, todayLabel } from "@/lib/time";
+import { timeAgo, todayLabel } from "@/lib/time";
 import { noteDateKey } from "@/lib/notes";
 import { AffectionCard } from "@/components/affection-card";
 import { CheckInCard } from "@/components/check-in-card";
@@ -36,11 +36,6 @@ export default async function Home() {
         .maybeSingle()
     : { data: null };
 
-  const { data: statuses } = await supabase
-    .from("current_statuses")
-    .select("user_id, status, note, expires_at")
-    .gt("expires_at", nowIso());
-
   const today = noteDateKey();
 
   const { data: notes } = await supabase
@@ -58,7 +53,6 @@ export default async function Home() {
   const theirNote = notes?.find((n) => n.sender_id !== user.id);
   const myNote = notes?.find((n) => n.sender_id === user.id);
 
-  const myStatus = statuses?.find((s) => s.user_id === user.id);
   const theirMood = theirs ? getMood(theirs.mood) : null;
   const partnerName = partner?.display_name ?? "Your person";
 
@@ -110,17 +104,7 @@ export default async function Home() {
 
         <AffectionCard partnerName={partnerName} />
 
-        <StatusCard
-          current={
-            myStatus
-              ? {
-                  status: myStatus.status,
-                  note: myStatus.note,
-                  expiresAt: myStatus.expires_at,
-                }
-              : null
-          }
-        />
+        <StatusCard partnerName={partnerName} />
 
         <RemindersCard
           partnerName={partnerName}

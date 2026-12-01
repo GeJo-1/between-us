@@ -18,7 +18,7 @@ export default function LoginPage() {
           Between Us
         </h1>
         <p className="mt-2 text-canvas/60">
-          A little space for everything that makes us, us.
+          A little space just for us.
         </p>
       </div>
 

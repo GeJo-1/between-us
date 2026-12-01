@@ -145,7 +145,7 @@ function Toolbar({
             label="Select"
             onClick={() => onSelect(message)}
           />
-            {message.kind === "text" && (
+          {message.kind === "text" && (
             <ActionButton
               icon={Copy}
               label="Copy"
@@ -241,7 +241,7 @@ export function MessageRow({
   }, []);
 
   const isEvent =
-  m.kind === "checkin" || m.kind === "status" || m.kind === "affection";
+    m.kind === "checkin" || m.kind === "status" || m.kind === "affection";
   const isMedia = m.kind === "image" || m.kind === "voice";
   const deleted = Boolean(m.deleted_at);
   const replyId = m.reply_to;
@@ -263,12 +263,7 @@ export function MessageRow({
       : previewText(replyTarget, 60);
   }
 
-    function handleTap() {
-    if (selecting) {
-      onSelect(m.id);
-      return;
-    }
-
+  function handleTap() {
     const at = Date.now();
 
     if (at - lastTap.current < 300) {
@@ -301,15 +296,27 @@ export function MessageRow({
             : undefined
         }
       >
-                {selecting && (
-          <span
-            aria-hidden="true"
-            className={`absolute -right-1.5 -top-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-canvas/40 ${
-              selected ? "bg-rose text-cream" : "bg-paper text-transparent"
-            }`}
-          >
-            <Check size={14} strokeWidth={3} />
-          </span>
+        {selecting && (
+          <>
+            <button
+              type="button"
+              aria-label={selected ? "Deselect message" : "Select message"}
+              aria-pressed={selected}
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelect(m.id);
+              }}
+              className="absolute inset-0 z-30 rounded-[1.25rem]"
+            />
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute -right-1.5 -top-1.5 z-40 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-canvas/40 ${
+                selected ? "bg-rose text-cream" : "bg-paper text-transparent"
+              }`}
+            >
+              <Check size={14} strokeWidth={3} />
+            </span>
+          </>
         )}
 
         <motion.span
@@ -322,7 +329,7 @@ export function MessageRow({
 
         <motion.div
           style={{ x }}
-          drag="x"
+          drag={selecting ? false : "x"}
           dragDirectionLock
           dragMomentum={false}
           dragConstraints={{ left: 0, right: 64 }}
@@ -344,12 +351,12 @@ export function MessageRow({
           }}
           onClick={(event) => {
             event.stopPropagation();
-            if (dragged.current) return;
+            if (selecting || dragged.current) return;
             handleTap();
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
+              event.preventDefault();
               if (selecting) onSelect(m.id);
               else onToggle(m.id);
             }
@@ -363,9 +370,9 @@ export function MessageRow({
               : mine
                 ? "bubble-me rounded-br-md"
                 : "bubble-them rounded-bl-md"
-            } ${selected ? "ring-2 ring-rose ring-offset-2 ring-offset-transparent" : ""} ${
-            m.status === "sending" ? "opacity-70" : ""
           } ${
+            selected ? "ring-2 ring-rose ring-offset-2 ring-offset-transparent" : ""
+          } ${m.status === "sending" ? "opacity-70" : ""} ${
             flash ? "outline-2 outline-rose" : ""
           }`}
         >
@@ -388,7 +395,7 @@ export function MessageRow({
           )}
 
           {isEvent ? (
-            <EventContent message={m} mine={mine} />
+            <EventContent message={m} />
           ) : isMedia && !deleted ? (
             <MediaContent message={m} />
           ) : deleted ? (
@@ -449,7 +456,7 @@ export function MessageRow({
       )}
 
       <AnimatePresence initial={false}>
-        {active && !deleted && !m.status && (
+        {active && !deleted && !m.status && !selecting && (
           <Toolbar
             message={m}
             mine={mine}

@@ -45,7 +45,7 @@ const josefin = Josefin_Sans({
 
 export const metadata: Metadata = {
   title: "Between Us",
-  description: "A little space for everything that makes us, us.",
+  description: "A little space just for us.",
 };
 
 export async function generateViewport(): Promise<Viewport> {

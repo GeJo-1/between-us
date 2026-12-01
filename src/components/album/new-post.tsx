@@ -7,6 +7,7 @@ import { ArrowLeft, ImagePlus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage, removeMedia, uploadMedia } from "@/lib/chat-media";
 import { dominantColor } from "@/lib/album-color";
+import { newId } from "@/lib/uuid";
 import {
   ALBUM_CATEGORIES,
   CAPTION_MAX,
@@ -50,7 +51,7 @@ export function NewPost() {
       const added = files.slice(0, room).map((file) => {
         const url = URL.createObjectURL(file);
         urls.current.push(url);
-        return { id: crypto.randomUUID(), file, url };
+        return { id: newId(), file, url };
       });
       return [...current, ...added];
     });
