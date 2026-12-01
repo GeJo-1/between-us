@@ -3,25 +3,30 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, CornerUpLeft, Pencil, SendHorizontal, X } from "lucide-react";
-import { previewText, type LocalMessage } from "@/lib/chat";
+import { MediaActions } from "@/components/chat/media-actions";
+import { previewText, type LocalMessage, type Message } from "@/lib/chat";
 
 type Props = {
+  meId: string;
   replyTo: LocalMessage | null;
   replyName: string;
   editing: LocalMessage | null;
   focusSignal: number;
   onSend: (text: string) => void;
   onSaveEdit: (id: string, text: string) => void;
+  onMediaSent: (message: Message) => void;
   onCancel: () => void;
 };
 
 export function Composer({
+  meId,
   replyTo,
   replyName,
   editing,
   focusSignal,
   onSend,
   onSaveEdit,
+  onMediaSent,
   onCancel,
 }: Props) {
   const [draft, setDraft] = useState(editing?.body ?? "");
@@ -53,8 +58,7 @@ export function Composer({
   const banner = editing ?? replyTo;
 
   return (
-    <div className="shrink-0 px-3 pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] pt-2 focus-within:pb-2">
-      <AnimatePresence initial={false}>
+    <div className="shrink-0 px-3 pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] pt-2 has-[textarea:focus]:pb-2">      <AnimatePresence initial={false}>
         {banner && (
           <motion.div
             key={editing ? "editing" : "replying"}
@@ -69,7 +73,7 @@ export function Composer({
                 <p className="text-xs text-canvas/60">
                   {editing ? "Editing message" : `Replying to ${replyName}`}
                 </p>
-              <p className="truncate">{previewText(banner, 60)}</p>
+                <p className="truncate">{previewText(banner, 60)}</p>
               </div>
               <button
                 type="button"
@@ -84,7 +88,14 @@ export function Composer({
         )}
       </AnimatePresence>
 
-      <div className="paper flex items-end gap-2 rounded-[1.75rem]! p-1.5 pl-4">
+      <div className="paper flex items-end gap-2 rounded-[1.75rem]! p-1.5">
+        {!editing && (
+          <MediaActions
+            meId={meId}
+            replyToId={replyTo?.id ?? null}
+            onSent={onMediaSent}
+          />
+        )}
         <textarea
           ref={inputRef}
           data-chat-input
@@ -100,7 +111,9 @@ export function Composer({
               submit();
             }
           }}
-          className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-muted/70"
+          className={`max-h-32 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-muted/70 ${
+            editing ? "pl-2.5" : "pl-1"
+          }`}
         />
         <button
           type="button"

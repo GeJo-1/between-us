@@ -132,11 +132,7 @@ export function SomethingForYou({ partnerName, theirs, mine }: Props) {
             className="overflow-hidden"
           >
             <div className="paper mt-3 p-5">
-              <p className="text-xs text-muted">
-                Your note for {partnerName}
-                {mine?.read ? " (she has opened it)" : ""}
-              </p>
-
+            <p className="text-xs text-muted">Your note for {partnerName}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {NOTE_STARTERS.map((starter) => (
                   <button
@@ -155,7 +151,7 @@ export function SomethingForYou({ partnerName, theirs, mine }: Props) {
                 onChange={(event) => setDraft(event.target.value)}
                 maxLength={NOTE_MAX}
                 rows={5}
-                placeholder="Something for her morning..."
+                placeholder={`Something for ${partnerName}'s morning...`}
                 className="mt-3 w-full resize-none rounded-xl bg-transparent p-2 font-hand text-2xl leading-snug text-ink outline-none ring-1 ring-line focus:ring-rose"
               />
 

@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { EventContent, eventTone } from "@/components/chat/event-content";
+import { MediaContent } from "@/components/chat/media-content";
 import { ReactionIcon } from "@/components/chat/reaction-icon";
 import {
   REACTIONS,
@@ -127,7 +128,7 @@ function Toolbar({
             label="Reply"
             onClick={() => onReply(message)}
           />
-          {!isEvent && (
+            {message.kind === "text" && (
             <ActionButton
               icon={Copy}
               label="Copy"
@@ -212,7 +213,9 @@ export function MessageRow({
     return () => clearTimeout(tapTimer.current);
   }, []);
 
-  const isEvent = m.kind !== "text";
+  const isEvent =
+  m.kind === "checkin" || m.kind === "status" || m.kind === "affection";
+  const isMedia = m.kind === "image" || m.kind === "voice";
   const deleted = Boolean(m.deleted_at);
   const replyId = m.reply_to;
   const mineReaction = reactions.find((r) => r.user_id === meId)?.kind;
@@ -340,6 +343,8 @@ export function MessageRow({
 
           {isEvent ? (
             <EventContent message={m} mine={mine} />
+          ) : isMedia && !deleted ? (
+            <MediaContent message={m} />
           ) : deleted ? (
             <span className="italic opacity-70">Message deleted</span>
           ) : (

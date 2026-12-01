@@ -15,6 +15,7 @@ import { ChatScrollbar } from "@/components/chat/chat-scrollbar";
 import { Composer } from "@/components/chat/composer";
 import { MessageRow } from "@/components/chat/message-row";
 import { useNow } from "@/lib/use-now";
+import { removeMedia } from "@/lib/chat-media";
 import {
   EDIT_WINDOW_MS,
   MESSAGE_COLUMNS,
@@ -262,6 +263,29 @@ export function ChatView({
     await deliver(message);
   }
 
+    async function refreshAfterMedia() {
+    const { data } = await createClient()
+      .from("messages")
+      .select(MESSAGE_COLUMNS)
+      .order("created_at", { ascending: false })
+      .limit(PAGE_SIZE);
+    const latest = (data ?? []) as Message[];
+    setMessages((prev) => mergeMany(prev, latest));
+    setScrollSignal((n) => n + 1);
+  }
+
+      function mediaSent(row: Message) {
+    if (Number.isNaN(Date.parse(row.created_at))) {
+      console.warn("Media message came back without a valid created_at:", row);
+      void refreshAfterMedia();
+      return;
+    }
+    setMessages((prev) => mergeMessage(prev, row));
+    setFresh((prev) => new Set(prev).add(row.id));
+    setReplyTo(null);
+    setScrollSignal((n) => n + 1);
+  }
+
   function retry(message: LocalMessage) {
     const again: LocalMessage = { ...message, status: "sending" };
     setMessages((prev) => mergeMessage(prev, again));
@@ -302,12 +326,22 @@ export function ChatView({
 
   async function remove(message: LocalMessage) {
     setActiveId(null);
-    const before = message;
+        const before = message;
+    const isMedia = message.kind === "image" || message.kind === "voice";
+    const mediaPath =
+      isMedia && typeof message.meta?.path === "string"
+        ? message.meta.path
+        : null;
 
     setMessages((prev) =>
       prev.map((m) =>
         m.id === message.id
-          ? { ...m, body: null, deleted_at: new Date().toISOString() }
+          ? {
+              ...m,
+              body: null,
+              meta: isMedia ? null : m.meta,
+              deleted_at: new Date().toISOString(),
+            }
           : m
       )
     );
@@ -318,10 +352,13 @@ export function ChatView({
       .update({ deleted_at: new Date().toISOString() })
       .eq("id", message.id);
 
-    if (error) {
+        if (error) {
       setMessages((prev) => prev.map((m) => (m.id === message.id ? before : m)));
       flashNotice("Couldn't delete that. Try again.");
+      return;
     }
+
+    if (mediaPath) void removeMedia(mediaPath);
   }
 
   async function react(message: LocalMessage, kind: string) {
@@ -435,15 +472,19 @@ export function ChatView({
         </div>
       </header>
 
-      <div className="relative min-h-0 flex-1">
+        <div className="relative min-h-0 flex-1">
+        <div aria-hidden="true" className="chat-backdrop text-canvas">
+          <span className="chat-orb chat-orb-a" />
+          <span className="chat-orb chat-orb-b" />
+          <span className="chat-orb chat-orb-c" />
+        </div>
         <div
           ref={listRef}
           onScroll={handleScroll}
           onClick={() => setActiveId(null)}
           role="log"
           aria-live="polite"
-          className="scrollbar-none h-full overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-4 pt-2"
-        >
+          className="scrollbar-none relative z-10 h-full overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-4 pt-2"        >
           <div ref={contentRef} className="flex min-h-full flex-col">
             {hasMore && (
               <div className="flex justify-center pb-2">
@@ -579,8 +620,10 @@ export function ChatView({
         key={editing?.id ?? "compose"}
         replyTo={replyTo}
         replyName={composerReplyName}
+        meId={meId}
         editing={editing}
         focusSignal={focusSignal}
+        onMediaSent={mediaSent}
         onSend={(text) => void send(text)}
         onSaveEdit={(id, text) => void saveEdit(id, text)}
         onCancel={cancelCompose}
