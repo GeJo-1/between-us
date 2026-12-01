@@ -8,9 +8,10 @@ import {
   useState,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Eraser, ListChecks } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { MoodFace } from "@/components/mood-face";
+import { MoodFace, moodTone } from "@/components/mood-face";
+import { getMood } from "@/lib/moods";
 import { ChatScrollbar } from "@/components/chat/chat-scrollbar";
 import { Composer } from "@/components/chat/composer";
 import { MessageRow } from "@/components/chat/message-row";
@@ -23,6 +24,7 @@ import {
   dayLabel,
   mergeMany,
   mergeMessage,
+  readCheckIn,
   sameDay,
   type LocalMessage,
   type Message,
@@ -64,11 +66,25 @@ export function ChatView({
   const [unseen, setUnseen] = useState(0);
   const [showJump, setShowJump] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [confirmAll, setConfirmAll] = useState(false);
 
   const byId = useMemo(
     () => new Map(messages.map((m) => [m.id, m] as const)),
     [messages]
   );
+
+    const partnerMood = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m.sender_id === meId || m.kind !== "checkin") continue;
+      const info = readCheckIn(m.meta);
+      const mood = info ? getMood(info.mood) : null;
+      if (info && mood) return { label: mood.label, tone: moodTone(info.mood) };
+    }
+    return null;
+  }, [messages, meId]);
 
   const reactionsByMessage = useMemo(() => {
     const map = new Map<string, Reaction[]>();
@@ -286,7 +302,81 @@ export function ChatView({
     setScrollSignal((n) => n + 1);
   }
 
+    async function clearMessages(ids: string[]) {
+    if (ids.length === 0) return;
+    const gone = new Set(ids);
+
+    setActiveId(null);
+    setMessages((prev) => prev.filter((m) => !gone.has(m.id)));
+    setReplyTo((cur) => (cur && gone.has(cur.id) ? null : cur));
+    setEditing((cur) => (cur && gone.has(cur.id) ? null : cur));
+
+    const { error } = await createClient()
+      .from("message_hides")
+      .upsert(
+        ids.map((id) => ({ user_id: meId, message_id: id })),
+        { onConflict: "user_id,message_id", ignoreDuplicates: true }
+      );
+
+    if (error) {
+      flashNotice("Couldn't clear that. Try again.");
+      void refreshAfterMedia();
+    }
+  }
+
+  async function clearEverything() {
+    setConfirmAll(false);
+    setSelecting(false);
+    setSelectedIds(new Set());
+    setActiveId(null);
+    setReplyTo(null);
+    setEditing(null);
+
+    const { error } = await createClient().rpc("clear_my_chat");
+
+    if (error) {
+      flashNotice("Couldn't clear the chat. Try again.");
+      void refreshAfterMedia();
+      return;
+    }
+
+    setMessages([]);
+    setReactions([]);
+    setHasMore(false);
+  }
+
+  function startSelect(message?: LocalMessage) {
+    setActiveId(null);
+    setReplyTo(null);
+    setEditing(null);
+    setConfirmAll(false);
+    setSelectedIds(message ? new Set([message.id]) : new Set());
+    setSelecting(true);
+  }
+
+  function exitSelect() {
+    setSelecting(false);
+    setConfirmAll(false);
+    setSelectedIds(new Set());
+  }
+
+  function toggleSelected(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function clearSelected() {
+    const ids = [...selectedIds];
+    exitSelect();
+    await clearMessages(ids);
+  }
+
   function retry(message: LocalMessage) {
+
     const again: LocalMessage = { ...message, status: "sending" };
     setMessages((prev) => mergeMessage(prev, again));
     void deliver(again);
@@ -458,17 +548,41 @@ export function ChatView({
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-md flex-col">
-      <header className="shrink-0 px-5 pb-3 pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-linear-to-br from-[#d98593] to-plum font-display text-lg text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_12px_-4px_rgba(74,31,61,0.5)]">
-            {partnerName.charAt(0).toUpperCase()}
+            <header className="shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="chat-header flex items-center gap-3.5 px-4 py-3">
+          <span className="relative shrink-0">
+            <span className="chat-avatar flex h-12 w-12 items-center justify-center rounded-full font-display text-xl text-cream">
+              {partnerName.charAt(0).toUpperCase()}
+            </span>
+            {partnerMood && (
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full"
+                style={{
+                  backgroundColor: partnerMood.tone,
+                  border: "2px solid var(--canvas-base)",
+                }}
+              />
+            )}
           </span>
-          <div>
-            <h1 className="font-display text-2xl leading-tight text-canvas">
+
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-display text-2xl leading-tight text-canvas">
               {partnerName}
             </h1>
-            <p className="text-xs text-canvas/60">Just the two of you</p>
+            <p className="truncate text-xs text-canvas/65">
+              {partnerMood ? `Feeling ${partnerMood.label}` : "Your little corner"}
+            </p>
           </div>
+
+                    <button
+            type="button"
+            aria-label="Select messages to clear"
+            onClick={() => startSelect()}
+            className="chat-heart flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition active:scale-90"
+          >
+            <ListChecks size={18} />
+          </button>
         </div>
       </header>
 
@@ -570,8 +684,13 @@ export function ChatView({
                     onDelete={remove}
                     onReact={react}
                     onJump={jumpTo}
-                    onRetry={retry}
+                                        onRetry={retry}
                     onDiscard={discard}
+                    selecting={selecting}
+                    selected={selectedIds.has(m.id)}
+                    onClear={(message) => void clearMessages([message.id])}
+                    onSelect={toggleSelected}
+                    onStartSelect={startSelect}
                   />
                 </div>
               );
@@ -616,6 +735,79 @@ export function ChatView({
         </AnimatePresence>
       </div>
 
+            {selecting && (
+        <div className="shrink-0 px-3 pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] pt-2">
+          <div className="paper flex flex-col gap-2.5 rounded-[1.75rem]! p-3">
+            {confirmAll ? (
+              <div className="flex items-center justify-between gap-2 px-1 text-sm">
+                <span className="text-ink">Clear the whole chat for you?</span>
+                <span className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmAll(false)}
+                    className="rounded-full px-3 py-1.5 text-muted"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void clearEverything()}
+                    className="chip-on rounded-full px-3 py-1.5 font-medium"
+                  >
+                    Clear all
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={exitSelect}
+                    className="rounded-full px-3 py-2 text-sm text-muted"
+                  >
+                    Cancel
+                  </button>
+                  <span className="text-sm text-plum">
+                    {selectedIds.size === 0
+                      ? "Tap messages to select"
+                      : `${selectedIds.size} selected`}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={selectedIds.size === 0}
+                    onClick={() => void clearSelected()}
+                    className="chip-on flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50"
+                  >
+                    <Eraser size={15} />
+                    Clear
+                  </button>
+                </div>
+                <div className="flex items-center justify-between border-t border-line pt-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedIds(new Set(messages.map((m) => m.id)))
+                    }
+                    className="px-2 py-1 text-plum"
+                  >
+                    Select all shown
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmAll(true)}
+                    className="px-2 py-1 text-rose"
+                  >
+                    Clear entire chat
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className={selecting ? "hidden" : "shrink-0"}>
       <Composer
         key={editing?.id ?? "compose"}
         replyTo={replyTo}
@@ -628,6 +820,7 @@ export function ChatView({
         onSaveEdit={(id, text) => void saveEdit(id, text)}
         onCancel={cancelCompose}
       />
+      </div>
     </div>
   );
 }

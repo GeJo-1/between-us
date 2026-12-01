@@ -8,8 +8,11 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  Check,
   Copy,
   CornerUpLeft,
+  Eraser,
+  ListChecks,
   Pencil,
   RotateCcw,
   Trash2,
@@ -61,6 +64,8 @@ function Toolbar({
   onReply,
   onEdit,
   onDelete,
+  onClear,
+  onSelect,
   onClose,
 }: {
   message: LocalMessage;
@@ -72,6 +77,8 @@ function Toolbar({
   onReply: (message: LocalMessage) => void;
   onEdit: (message: LocalMessage) => void;
   onDelete: (message: LocalMessage) => void;
+  onClear: (message: LocalMessage) => void;
+  onSelect: (message: LocalMessage) => void;
   onClose: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -128,6 +135,16 @@ function Toolbar({
             label="Reply"
             onClick={() => onReply(message)}
           />
+          <ActionButton
+            icon={Eraser}
+            label="Clear"
+            onClick={() => onClear(message)}
+          />
+          <ActionButton
+            icon={ListChecks}
+            label="Select"
+            onClick={() => onSelect(message)}
+          />
             {message.kind === "text" && (
             <ActionButton
               icon={Copy}
@@ -179,6 +196,11 @@ type Props = {
   onJump: (id: string) => void;
   onRetry: (message: LocalMessage) => void;
   onDiscard: (message: LocalMessage) => void;
+  selecting: boolean;
+  selected: boolean;
+  onClear: (message: LocalMessage) => void;
+  onSelect: (id: string) => void;
+  onStartSelect: (message: LocalMessage) => void;
 };
 
 export function MessageRow({
@@ -201,6 +223,11 @@ export function MessageRow({
   onJump,
   onRetry,
   onDiscard,
+  selecting,
+  selected,
+  onClear,
+  onSelect,
+  onStartSelect,
 }: Props) {
   const x = useMotionValue(0);
   const replyOpacity = useTransform(x, [0, 44], [0, 1]);
@@ -236,7 +263,12 @@ export function MessageRow({
       : previewText(replyTarget, 60);
   }
 
-  function handleTap() {
+    function handleTap() {
+    if (selecting) {
+      onSelect(m.id);
+      return;
+    }
+
     const at = Date.now();
 
     if (at - lastTap.current < 300) {
@@ -269,6 +301,17 @@ export function MessageRow({
             : undefined
         }
       >
+                {selecting && (
+          <span
+            aria-hidden="true"
+            className={`absolute -right-1.5 -top-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-canvas/40 ${
+              selected ? "bg-rose text-cream" : "bg-paper text-transparent"
+            }`}
+          >
+            <Check size={14} strokeWidth={3} />
+          </span>
+        )}
+
         <motion.span
           aria-hidden="true"
           style={{ opacity: replyOpacity, scale: replyScale }}
@@ -291,7 +334,7 @@ export function MessageRow({
           onDragEnd={(_, info) => {
             const far = info.offset.x > 44;
             const flick = info.offset.x > 24 && info.velocity.x > 450;
-            if ((far || flick) && !deleted && !m.status) {
+            if ((far || flick) && !deleted && !m.status && !selecting) {
               navigator.vibrate?.(8);
               onReply(m);
             }
@@ -306,8 +349,9 @@ export function MessageRow({
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              onToggle(m.id);
+            event.preventDefault();
+              if (selecting) onSelect(m.id);
+              else onToggle(m.id);
             }
           }}
           role="button"
@@ -319,7 +363,9 @@ export function MessageRow({
               : mine
                 ? "bubble-me rounded-br-md"
                 : "bubble-them rounded-bl-md"
-          } ${m.status === "sending" ? "opacity-70" : ""} ${
+            } ${selected ? "ring-2 ring-rose ring-offset-2 ring-offset-transparent" : ""} ${
+            m.status === "sending" ? "opacity-70" : ""
+          } ${
             flash ? "outline-2 outline-rose" : ""
           }`}
         >
@@ -414,6 +460,8 @@ export function MessageRow({
             onReply={onReply}
             onEdit={onEdit}
             onDelete={onDelete}
+            onClear={onClear}
+            onSelect={onStartSelect}
             onClose={() => onToggle(m.id)}
           />
         )}
