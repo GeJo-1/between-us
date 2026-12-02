@@ -141,7 +141,7 @@ export default async function NotesPage({
             <NotebookPen size={13} />
             {unread > 0
               ? `${unread} unread from ${partnerName}`
-              : `Write something for ${partnerName}, or just for you.`}
+              : `A little space to leave a thought, a memory, or something you want ${partnerName} to see.`}
           </p>
         </header>
 
