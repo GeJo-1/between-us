@@ -4,7 +4,13 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-const HOME_TABLES = ["check_ins", "morning_notes", "reminders"];
+const HOME_TABLES = [
+  "check_ins",
+  "current_statuses",
+  "morning_notes",
+  "reminders",
+  "notifications",
+];
 
 export function LiveRefresh({ tables = HOME_TABLES }: { tables?: string[] }) {
   const router = useRouter();

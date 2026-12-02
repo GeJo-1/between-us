@@ -1,4 +1,5 @@
 import { BottomNav } from "@/components/bottom-nav";
+import { NotificationListener } from "@/components/notification-listener";
 
 export default function AppLayout({
   children,
@@ -8,6 +9,7 @@ export default function AppLayout({
   return (
     <>
       {children}
+      <NotificationListener />
       <BottomNav />
     </>
   );
