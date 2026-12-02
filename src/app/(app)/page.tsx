@@ -10,6 +10,7 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { NotificationBell } from "@/components/notification-bell";
 import { PartnerHero } from "@/components/partner-hero";
 import { QuestionCard } from "@/components/questions/question-card";
+import { JarCard } from "@/components/jar/jar-card";
 import { RemindersCard } from "@/components/reminders-card";
 import { SomethingForYou } from "@/components/something-for-you";
 import { StatusCard } from "@/components/status-card";
@@ -74,6 +75,10 @@ export default async function Home() {
     supabase.from("question_answers").select("user_id").eq("day", today),
     supabase.rpc("answer_count", { p_day: today }),
   ]);
+
+    const { count: jarCount } = await supabase
+    .from("appreciation_notes")
+    .select("id", { count: "exact", head: true });
 
   const question = ((questionRows ?? []) as TodayQuestion[])[0] ?? null;
   const answeredByMe = (todayAnswers ?? []).some((a) => a.user_id === user.id);
@@ -147,6 +152,8 @@ export default async function Home() {
             partnerName={partnerName}
           />
         )}
+
+                <JarCard count={jarCount ?? 0} />
 
         <CheckInCard partnerName={partnerName} />
 
