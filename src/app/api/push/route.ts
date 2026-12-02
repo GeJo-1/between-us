@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { adminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
