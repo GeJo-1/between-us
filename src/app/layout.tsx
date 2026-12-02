@@ -46,6 +46,15 @@ const josefin = Josefin_Sans({
 export const metadata: Metadata = {
   title: "Between Us",
   description: "A little space just for us.",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Between Us",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export async function generateViewport(): Promise<Viewport> {
