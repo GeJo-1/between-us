@@ -58,7 +58,8 @@ export function Composer({
   const banner = editing ?? replyTo;
 
   return (
-    <div className="shrink-0 px-3 pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] pt-2 has-[textarea:focus]:pb-2">      <AnimatePresence initial={false}>
+    <div className="shrink-0 px-3 pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] pt-2 ">     
+    <AnimatePresence initial={false}>
         {banner && (
           <motion.div
             key={editing ? "editing" : "replying"}
@@ -102,7 +103,7 @@ export function Composer({
           rows={1}
           value={draft}
           maxLength={4000}
-          placeholder="Say something kind"
+          placeholder="Say something"
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
             const touchDevice = window.matchMedia("(pointer: coarse)").matches;

@@ -266,9 +266,6 @@
     0 8px 14px -8px var(--sh2);
 }
 
-body:has([data-chat-input]:focus) .dock {
-  display: none;
-}
 
 .scrollbar-none {
   scrollbar-width: none;
