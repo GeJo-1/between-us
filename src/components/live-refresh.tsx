@@ -10,6 +10,7 @@ const HOME_TABLES = [
   "morning_notes",
   "reminders",
   "notifications",
+  "question_answers",
 ];
 
 export function LiveRefresh({ tables = HOME_TABLES }: { tables?: string[] }) {

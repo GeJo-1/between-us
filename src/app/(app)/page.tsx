@@ -3,14 +3,18 @@ import { createClient } from "@/lib/supabase/server";
 import { getMood } from "@/lib/moods";
 import { nowIso, timeAgo, todayLabel } from "@/lib/time";
 import { noteDateKey } from "@/lib/notes";
+import { questionCategoryLabel } from "@/lib/questions";
 import { AffectionCard } from "@/components/affection-card";
 import { CheckInCard } from "@/components/check-in-card";
 import { LiveRefresh } from "@/components/live-refresh";
 import { NotificationBell } from "@/components/notification-bell";
 import { PartnerHero } from "@/components/partner-hero";
+import { QuestionCard } from "@/components/questions/question-card";
 import { RemindersCard } from "@/components/reminders-card";
 import { SomethingForYou } from "@/components/something-for-you";
 import { StatusCard } from "@/components/status-card";
+
+type TodayQuestion = { q_id: number; q_body: string; q_category: string };
 
 export default async function Home() {
   const supabase = await createClient();
@@ -56,10 +60,31 @@ export default async function Home() {
     .order("due_date", { ascending: true })
     .order("due_time", { ascending: true, nullsFirst: false });
 
-  const { count: unreadNotifications } = await supabase
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .is("read_at", null);
+  const [
+    { count: unreadNotifications },
+    { data: questionRows },
+    { data: todayAnswers },
+    { data: answerCount },
+  ] = await Promise.all([
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .is("read_at", null),
+    supabase.rpc("today_question"),
+    supabase.from("question_answers").select("user_id").eq("day", today),
+    supabase.rpc("answer_count", { p_day: today }),
+  ]);
+
+  const question = ((questionRows ?? []) as TodayQuestion[])[0] ?? null;
+  const answeredByMe = (todayAnswers ?? []).some((a) => a.user_id === user.id);
+  const answeredByThem = (todayAnswers ?? []).some((a) => a.user_id !== user.id);
+  const partnerAnswered =
+    Number(answerCount ?? 0) - (answeredByMe ? 1 : 0) > 0;
+  const questionState = !answeredByMe
+    ? "open"
+    : answeredByThem
+      ? "revealed"
+      : "waiting";
 
   const theirNote = notes?.find((n) => n.sender_id !== user.id);
   const myNote = notes?.find((n) => n.sender_id === user.id);
@@ -113,6 +138,16 @@ export default async function Home() {
       />
 
       <main className="flex flex-col gap-5 px-5 pb-32">
+        {question && (
+          <QuestionCard
+            text={question.q_body}
+            category={questionCategoryLabel(question.q_category)}
+            state={questionState}
+            partnerAnswered={partnerAnswered}
+            partnerName={partnerName}
+          />
+        )}
+
         <CheckInCard partnerName={partnerName} />
 
         <AffectionCard partnerName={partnerName} />
