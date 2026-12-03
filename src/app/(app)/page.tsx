@@ -12,6 +12,7 @@ import { PartnerHero } from "@/components/partner-hero";
 import { QuestionCard } from "@/components/questions/question-card";
 import { JarCard } from "@/components/jar/jar-card";
 import { BucketCard } from "@/components/bucket/bucket-card";
+import { LettersCard } from "@/components/letters/letters-card";
 import { RemindersCard } from "@/components/reminders-card";
 import { SomethingForYou } from "@/components/something-for-you";
 import { StatusCard } from "@/components/status-card";
@@ -86,6 +87,17 @@ export default async function Home() {
     .select("status");
   const bucketTotal = bucketRows?.length ?? 0;
   const bucketDone = (bucketRows ?? []).filter((r) => r.status === "done").length;
+
+    const { data: letterRows } = await supabase
+    .from("letters")
+    .select("author_id, unlock_at, opened_at");
+  const nowMs = new Date(nowIso()).getTime();
+  const lettersReady = (letterRows ?? []).filter(
+    (l) =>
+      l.author_id !== user.id &&
+      !l.opened_at &&
+      (!l.unlock_at || Date.parse(l.unlock_at) <= nowMs)
+  ).length;
 
   const question = ((questionRows ?? []) as TodayQuestion[])[0] ?? null;
   const answeredByMe = (todayAnswers ?? []).some((a) => a.user_id === user.id);
@@ -163,6 +175,8 @@ export default async function Home() {
         <JarCard count={jarCount ?? 0} />
 
         <BucketCard done={bucketDone} total={bucketTotal} />
+
+        <LettersCard ready={lettersReady} />
 
         <CheckInCard partnerName={partnerName} />
 

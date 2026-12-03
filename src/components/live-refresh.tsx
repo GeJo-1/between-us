@@ -13,6 +13,7 @@ const HOME_TABLES = [
   "question_answers",
   "appreciation_notes",
   "bucket_items",
+  "letters",
 ];
 
 export function LiveRefresh({ tables = HOME_TABLES }: { tables?: string[] }) {
