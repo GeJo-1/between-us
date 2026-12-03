@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ChatUnreadDot } from "@/components/chat/chat-unread-dot";
+import { AlbumUnreadDot, NotesUnreadDot } from "@/components/nav-dots";
 
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Home", icon: House },
@@ -61,6 +62,8 @@ export function BottomNav() {
                         className="absolute -right-1.5 -top-1"
                       />
                     )}
+                    {href === "/notes" && <NotesUnreadDot />}
+                    {href === "/album" && <AlbumUnreadDot />}
                   </span>
                   {label}
                 </span>
