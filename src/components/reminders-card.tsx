@@ -115,7 +115,7 @@ export function RemindersCard({ partnerName, today, items }: Props) {
   }
 
   return (
-    <section className="paper p-5">
+    <section className="card-pad px-5 pb-5 pt-8">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -123,7 +123,7 @@ export function RemindersCard({ partnerName, today, items }: Props) {
         className="flex w-full items-center justify-between text-left"
       >
         <span className="flex items-center gap-2.5">
-          <h2 className="font-display text-xl text-plum">Reminders</h2>
+          <h2 className="font-display text-2xl text-plum">Reminders</h2>
           {visible.length > 0 && (
             <span className="chip-on rounded-full px-2 py-0.5 text-xs font-medium">
               {visible.length}
@@ -157,12 +157,15 @@ export function RemindersCard({ partnerName, today, items }: Props) {
               {visible.map((item) => {
                 const overdue = item.date < today;
                 return (
-                  <li key={item.id} className="flex items-start gap-3">
+                  <li
+                    key={item.id}
+                    className="flex items-start gap-3 border-b border-dashed border-line pb-3 last:border-0 last:pb-0"
+                  >
                     <button
                       type="button"
                       aria-label={`Mark "${item.title}" done`}
                       onClick={() => tick(item.id)}
-                      className="well mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-rose active:scale-90"
+                      className="well mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-rose active:scale-90"
                     >
                       <Check size={14} strokeWidth={3} className="opacity-40" />
                     </button>

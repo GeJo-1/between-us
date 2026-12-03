@@ -70,12 +70,22 @@ export function PartnerHero({
       </div>
 
       <div className="relative px-5 pt-[max(1.5rem,env(safe-area-inset-top))] text-center">
-        <p className="text-sm text-canvas/60">{date}</p>
+      <p className="mx-auto w-fit rounded-full bg-canvas/10 px-4 py-1 text-xs uppercase tracking-[0.18em] text-canvas/70 ring-1 ring-canvas/15">
+          {date}
+        </p>
 
-        <div
-          className="mt-6 flex flex-col items-center"
+                <div
+          className="relative mt-6 flex flex-col items-center"
           style={{ perspective: 900 }}
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-[4.6rem] h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full border border-canvas/15"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-[4.6rem] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-canvas/10"
+          />
           <motion.div style={{ x: orbX, y: orbY, rotateX, rotateY }}>
             <motion.div
               initial={{ y: 48, scale: 0.55, opacity: 0 }}

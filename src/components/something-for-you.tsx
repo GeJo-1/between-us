@@ -113,7 +113,7 @@ export function SomethingForYou({ partnerName, theirs, mine }: Props) {
             style={{ transformOrigin: "top" }}
             className="overflow-hidden"
           >
-            <div className="paper mt-3 p-5">
+            <div className="stationery mt-3 -rotate-1 p-5" data-stationery="cream">
               <p className="text-xs text-muted">From {partnerName}</p>
               <div className="mt-2 max-h-52 overflow-y-auto pr-1">
                 <p className="whitespace-pre-wrap wrap-break-word font-hand text-2xl leading-snug text-ink">
@@ -131,7 +131,7 @@ export function SomethingForYou({ partnerName, theirs, mine }: Props) {
             style={{ transformOrigin: "top" }}
             className="overflow-hidden"
           >
-            <div className="paper mt-3 p-5">
+            <div className="stationery mt-3 rotate-1 p-5" data-stationery="cream">
             <p className="text-xs text-muted">Your note for {partnerName}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {NOTE_STARTERS.map((starter) => (

@@ -828,3 +828,167 @@
     animation: none;
   }
 }
+/* ---------- Home cards ---------- */
+
+.card-spotlight {
+  position: relative;
+  overflow: hidden;
+  color: var(--cream);
+  border-radius: var(--r-card);
+  background:
+    radial-gradient(
+      90% 70% at 100% 0%,
+      color-mix(in srgb, var(--rose) 55%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(150deg, var(--plum-light) 0%, var(--plum) 55%, var(--plum-deep) 130%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 3px 0 var(--plum-deep),
+    0 18px 28px -14px var(--sh3);
+}
+
+.card-spotlight::before {
+  content: "?";
+  position: absolute;
+  right: -0.4rem;
+  bottom: -2.6rem;
+  font-family: var(--display-font), Georgia, serif;
+  font-size: 11rem;
+  line-height: 1;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.ticket-wrap {
+  display: block;
+  filter: drop-shadow(0 2px 0 var(--key-ledge)) drop-shadow(0 12px 12px var(--sh2));
+  transition: transform 0.12s ease;
+}
+
+.ticket-wrap:active {
+  transform: scale(0.98);
+}
+
+.card-ticket {
+  --stub: 6.25rem;
+  display: flex;
+  color: var(--ink);
+  border-radius: 1.1rem;
+  background: linear-gradient(180deg, var(--paper-top), var(--paper));
+  -webkit-mask:
+    radial-gradient(circle 11px at var(--stub) 0, #0000 97%, #000),
+    radial-gradient(circle 11px at var(--stub) 100%, #0000 97%, #000);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle 11px at var(--stub) 0, #0000 97%, #000),
+    radial-gradient(circle 11px at var(--stub) 100%, #0000 97%, #000);
+  mask-composite: intersect;
+}
+
+.ticket-stub {
+  width: var(--stub);
+  border-right: 2px dashed color-mix(in srgb, var(--plum) 30%, transparent);
+}
+
+.card-label {
+  position: relative;
+  display: flex;
+  color: var(--ink);
+  border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--gold) 26%, var(--paper));
+  border: 2px dashed color-mix(in srgb, var(--plum) 35%, transparent);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--gold) 26%, var(--paper)),
+    0 12px 20px -8px var(--sh2);
+  transform: rotate(-0.6deg);
+}
+
+.card-pad {
+  position: relative;
+  color: var(--ink);
+  border-radius: 0.9rem 0.9rem var(--r-card) var(--r-card);
+  background: color-mix(in srgb, var(--gold) 20%, var(--paper));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 0 0 1px var(--line),
+    0 2px 2px var(--sh1),
+    0 10px 18px -6px var(--sh2);
+}
+
+.card-pad::before {
+  content: "";
+  position: absolute;
+  top: 0.45rem;
+  left: 1.25rem;
+  right: 1.25rem;
+  height: 0.7rem;
+  pointer-events: none;
+  background:
+    radial-gradient(
+        circle at 50% 50%,
+        color-mix(in srgb, var(--plum) 55%, transparent) 0 0.22rem,
+        transparent 0.26rem
+      )
+      0 0 / 1.1rem 0.7rem repeat-x;
+}
+
+.card-orbs {
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  border-radius: var(--r-card);
+  background:
+    radial-gradient(80% 60% at 0% 0%, color-mix(in srgb, var(--gold) 35%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--rose) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--paper-top), var(--paper));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 0 0 1px var(--line),
+    0 2px 2px var(--sh1),
+    0 10px 18px -6px var(--sh2),
+    0 28px 44px -16px var(--sh3);
+}
+
+.signal {
+  background: color-mix(in srgb, var(--tone) 24%, var(--paper));
+  border-radius: 1.6rem 1.6rem 1.6rem 0.5rem;
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 55%, transparent),
+    0 8px 14px -8px var(--tone);
+  transition: transform 0.12s ease;
+}
+
+.signal:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.fade-end {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+}
+
+.status-tile {
+  border-radius: 0.9rem;
+  background: var(--well);
+  box-shadow:
+    inset 4px 0 0 var(--tone),
+    inset 0 0 0 1px var(--line);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
+.status-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.status-tile[data-selected="true"] {
+  background: color-mix(in srgb, var(--tone) 38%, var(--paper));
+  box-shadow:
+    inset 4px 0 0 var(--tone),
+    inset 0 0 0 1.5px var(--tone),
+    0 8px 14px -8px var(--tone);
+}

@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Heart, PenLine } from "lucide-react";
+import { Check, PenLine } from "lucide-react";
 import { MOODS } from "@/lib/moods";
-import { MoodFace } from "@/components/mood-face";
+import { MoodFace, moodTone } from "@/components/mood-face";
 import { addCheckInDetails, sendCheckIn } from "@/app/actions";
 
-function HeartBurst() {
+function Burst({ tone }: { tone: string }) {
   const offsets = [-34, -20, -7, 7, 20, 34];
 
   return (
@@ -15,13 +15,12 @@ function HeartBurst() {
       {offsets.map((x, i) => (
         <motion.span
           key={x}
-          className="absolute text-rose"
+          className="absolute block h-2 w-2 rounded-full"
+          style={{ backgroundColor: tone }}
           initial={{ opacity: 0, x: 0, y: 0, scale: 0.4 }}
           animate={{ opacity: [0, 1, 0], x, y: -40 - (i % 3) * 14, scale: 1 }}
           transition={{ duration: 1.1, delay: i * 0.05, ease: "easeOut" }}
-        >
-          <Heart size={12} fill="currentColor" />
-        </motion.span>
+        />
       ))}
     </span>
   );
@@ -69,29 +68,38 @@ export function CheckInCard({ partnerName }: { partnerName: string }) {
   }
 
   return (
-    <section className="paper p-5">
-      <h2 className="font-display text-xl text-plum">How are you feeling?</h2>
+    <section className="card-orbs p-5">
+      <p className="text-[11px] uppercase tracking-[0.2em] text-muted">Check-in</p>
+      <h2 className="font-display text-2xl text-plum">How are you feeling?</h2>
       <p className="mt-1 text-sm text-muted">One tap and it&apos;s sent.</p>
 
-      <div className="mt-5 grid grid-cols-3 gap-3">
+      <div className="mt-5 grid grid-cols-3 gap-x-2 gap-y-4">
         {MOODS.map((mood) => {
           const selected = sentMood === mood.key;
+          const tone = moodTone(mood.key);
           return (
             <button
               key={mood.key}
               type="button"
               disabled={pending}
               onClick={() => pickMood(mood.key)}
-              data-selected={selected}
-              className="key flex flex-col items-center gap-1.5 px-2 pb-3 pt-3.5 text-xs disabled:opacity-60"
+              className="flex flex-col items-center gap-2 text-xs text-ink transition active:scale-95 disabled:opacity-60"
             >
               <motion.span
-                animate={{ scale: selected ? 1.1 : 1 }}
+                animate={{ scale: selected ? 1.12 : 1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                className="block rounded-full"
+                style={{
+                  boxShadow: selected
+                    ? `0 0 0 3px var(--paper), 0 0 0 5px ${tone}, 0 0 24px ${tone}`
+                    : `0 10px 14px -8px ${tone}`,
+                }}
               >
-                <MoodFace mood={mood.key} size={44} />
+                <MoodFace mood={mood.key} size={52} />
               </motion.span>
-              {mood.label}
+              <span className={selected ? "font-medium text-plum" : ""}>
+                {mood.label}
+              </span>
             </button>
           );
         })}
@@ -110,7 +118,7 @@ export function CheckInCard({ partnerName }: { partnerName: string }) {
           animate={{ opacity: 1, y: 0 }}
           className="relative mt-5 border-t border-line pt-4"
         >
-          <HeartBurst />
+          {sentMood && <Burst tone={moodTone(sentMood)} />}
 
           <div className="flex items-center gap-2 text-sm text-plum">
             <motion.span

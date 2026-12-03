@@ -53,10 +53,19 @@ export function StatusCard({ current }: { current: Current }) {
 
   return (
     <section className="paper p-5">
-      <h2 className="font-display text-xl text-plum">Where are you at?</h2>
+      <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-muted">
+        {status && (
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 animate-pulse rounded-full bg-rose"
+          />
+        )}
+        {status ? "Live" : "Status"}
+      </p>
+      <h2 className="font-display text-2xl text-plum">Where are you at?</h2>
       <p className="mt-1 text-sm text-muted">One tap. It clears itself.</p>
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-2.5">
         {STATUSES.map((item, index) => {
           const selected = status === item.key;
           const isLonelyLast =
@@ -68,17 +77,14 @@ export function StatusCard({ current }: { current: Current }) {
               disabled={pending}
               onClick={() => save(item.key, duration, note)}
               data-selected={selected}
-              className={`key flex items-center gap-2.5 px-3 py-3 text-left text-sm disabled:opacity-60 ${
+              style={{ "--tone": item.tone } as React.CSSProperties}
+              className={`status-tile flex items-center gap-2.5 py-3 pl-4 pr-3 text-left text-sm text-ink disabled:opacity-60 ${
                 isLonelyLast ? "col-span-2" : ""
               }`}
             >
               <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: selected
-                    ? "rgba(255,255,255,0.16)"
-                    : `${item.tone}55`,
-                }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-plum"
+                style={{ backgroundColor: `${item.tone}66` }}
               >
                 <StatusIcon status={item.key} size={18} />
               </span>
