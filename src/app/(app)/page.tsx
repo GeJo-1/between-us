@@ -11,6 +11,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { PartnerHero } from "@/components/partner-hero";
 import { QuestionCard } from "@/components/questions/question-card";
 import { JarCard } from "@/components/jar/jar-card";
+import { BucketCard } from "@/components/bucket/bucket-card";
 import { RemindersCard } from "@/components/reminders-card";
 import { SomethingForYou } from "@/components/something-for-you";
 import { StatusCard } from "@/components/status-card";
@@ -79,6 +80,12 @@ export default async function Home() {
     const { count: jarCount } = await supabase
     .from("appreciation_notes")
     .select("id", { count: "exact", head: true });
+
+  const { data: bucketRows } = await supabase
+    .from("bucket_items")
+    .select("status");
+  const bucketTotal = bucketRows?.length ?? 0;
+  const bucketDone = (bucketRows ?? []).filter((r) => r.status === "done").length;
 
   const question = ((questionRows ?? []) as TodayQuestion[])[0] ?? null;
   const answeredByMe = (todayAnswers ?? []).some((a) => a.user_id === user.id);
@@ -153,7 +160,9 @@ export default async function Home() {
           />
         )}
 
-                <JarCard count={jarCount ?? 0} />
+        <JarCard count={jarCount ?? 0} />
+
+        <BucketCard done={bucketDone} total={bucketTotal} />
 
         <CheckInCard partnerName={partnerName} />
 
