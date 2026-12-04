@@ -74,12 +74,19 @@ export async function POST(request: Request) {
 
   webpush.setVapidDetails(subject, publicKey, privateKey);
 
+    const { count: unread } = await admin
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("recipient_id", record.recipient_id)
+    .is("read_at", null);
+
   const message = JSON.stringify({
     id: record.id,
     kind: record.kind,
     title: record.title,
     body: record.body,
     url: record.url,
+    badge: unread ?? 1,
   });
 
   let sent = 0;

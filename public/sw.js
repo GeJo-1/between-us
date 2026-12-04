@@ -1,6 +1,19 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
+async function setBadge(count) {
+  try {
+    if (typeof count !== "number") return;
+    if (count > 0 && self.navigator.setAppBadge) {
+      await self.navigator.setAppBadge(count);
+    } else if (self.navigator.clearAppBadge) {
+      await self.navigator.clearAppBadge();
+    }
+  } catch {
+    // badges are optional
+  }
+}
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -11,6 +24,8 @@ self.addEventListener("push", (event) => {
 
   event.waitUntil(
     (async () => {
+      await setBadge(data.badge);
+
       const windows = await self.clients.matchAll({
         type: "window",
         includeUncontrolled: true,
