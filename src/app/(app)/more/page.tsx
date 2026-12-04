@@ -16,6 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
 import { getTheme } from "@/lib/theme-server";
 import { ThemePicker } from "@/components/theme-picker";
+import { LiveClock } from "@/components/live-clock";
 
 const SHORTCUTS: { href: string; label: string; hint: string; icon: LucideIcon }[] = [
   { href: "/questions", label: "Question of the day", hint: "One a day, answered together", icon: Sparkles },
@@ -132,11 +133,7 @@ export default async function MorePage() {
           )}
         </ul>
 
-        {space?.timezone && (
-          <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
-            Times shown in {space.timezone.replace("_", " ")}
-          </p>
-        )}
+                <LiveClock timeZone={space?.timezone ?? "Africa/Accra"} />
       </section>
 
       <form action={signOut} className="mt-2">
