@@ -16,6 +16,7 @@ import { ChatScrollbar } from "@/components/chat/chat-scrollbar";
 import { Composer } from "@/components/chat/composer";
 import { MessageRow } from "@/components/chat/message-row";
 import { useNow } from "@/lib/use-now";
+import { usePartnerPresence } from "@/lib/use-presence";
 import { removeMedia } from "@/lib/chat-media";
 import { newId } from "@/lib/uuid";
 import {
@@ -48,6 +49,7 @@ export function ChatView({
   hasMore: initialHasMore,
 }: Props) {
   const now = useNow();
+  const presence = usePartnerPresence();
   const listRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
@@ -578,6 +580,13 @@ export function ChatView({
             <span className="chat-avatar flex h-12 w-12 items-center justify-center rounded-full font-display text-xl text-cream">
               {partnerName.charAt(0).toUpperCase()}
             </span>
+            {presence.online && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 animate-pulse rounded-full bg-emerald-400"
+                style={{ border: "2px solid var(--canvas-base)" }}
+              />
+            )}
             {partnerMood && (
               <span
                 aria-hidden="true"
@@ -595,7 +604,12 @@ export function ChatView({
               {partnerName}
             </h1>
             <p className="truncate text-xs text-canvas/65">
-              {partnerMood ? `Feeling ${partnerMood.label}` : "Your little corner"}
+                            {[
+                presence.label,
+                partnerMood ? `Feeling ${partnerMood.label}` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ") || "Your little corner"}
             </p>
           </div>
 

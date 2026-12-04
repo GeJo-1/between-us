@@ -17,6 +17,7 @@ import { signOut } from "@/app/login/actions";
 import { getTheme } from "@/lib/theme-server";
 import { ThemePicker } from "@/components/theme-picker";
 import { LiveClock } from "@/components/live-clock";
+import { PresenceSettings } from "@/components/presence-settings";
 
 const SHORTCUTS: { href: string; label: string; hint: string; icon: LucideIcon }[] = [
   { href: "/questions", label: "Question of the day", hint: "One a day, answered together", icon: Sparkles },
@@ -49,7 +50,13 @@ export default async function MorePage() {
 
   if (!user) redirect("/login");
 
-  const theme = await getTheme();
+    const theme = await getTheme();
+
+  const { data: presenceRow } = await supabase
+    .from("user_presence")
+    .select("show_presence")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
   const { data: profiles } = await supabase
     .from("profiles")
@@ -135,6 +142,8 @@ export default async function MorePage() {
 
                 <LiveClock timeZone={space?.timezone ?? "Africa/Accra"} />
       </section>
+
+            <PresenceSettings initial={presenceRow?.show_presence ?? true} />
 
       <form action={signOut} className="mt-2">
         <button

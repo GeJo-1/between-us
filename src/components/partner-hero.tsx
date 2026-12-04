@@ -2,6 +2,7 @@
 
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { MoodFace, moodTone } from "@/components/mood-face";
+import { PartnerPresence } from "@/components/partner-presence";
 
 type Props = {
   date: string;
@@ -129,7 +130,9 @@ export function PartnerHero({
                 Hasn&apos;t checked in yet. No rush.
               </p>
             </>
-          )}
+                    )}
+
+          <PartnerPresence />
         </div>
       </div>
     </section>

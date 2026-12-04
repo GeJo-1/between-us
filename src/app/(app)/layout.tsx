@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/bottom-nav";
 import { BadgeSync } from "@/components/badge-sync";
 import { NotificationListener } from "@/components/notification-listener";
+import { PresenceBeat } from "@/components/presence-beat";
 
 export default function AppLayout({
   children,
@@ -12,6 +13,7 @@ export default function AppLayout({
       {children}
       <NotificationListener />
       <BadgeSync />
+      <PresenceBeat />
       <BottomNav />
     </>
   );
