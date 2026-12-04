@@ -8,6 +8,7 @@ import { AffectionCard } from "@/components/affection-card";
 import { CheckInCard } from "@/components/check-in-card";
 import { LiveRefresh } from "@/components/live-refresh";
 import { NotificationBell } from "@/components/notification-bell";
+import { GuideButton } from "@/components/guide-button";
 import { PartnerHero } from "@/components/partner-hero";
 import { QuestionCard } from "@/components/questions/question-card";
 import { JarCard } from "@/components/jar/jar-card";
@@ -129,6 +130,7 @@ export default async function Home() {
   return (
     <div className="relative mx-auto w-full max-w-md md:pt-6">
       <LiveRefresh />
+      <GuideButton />
       <NotificationBell unread={unreadNotifications ?? 0} />
 
       <PartnerHero

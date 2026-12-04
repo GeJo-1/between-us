@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   Bell,
   ChevronRight,
+  CircleHelp,
   Gem,
   ListChecks,
   LogOut,
@@ -23,6 +24,7 @@ const SHORTCUTS: { href: string; label: string; hint: string; icon: LucideIcon }
   { href: "/letters", label: "Open When Letters", hint: "Longer letters for the right moment", icon: Mail },
   { href: "/saved", label: "Links & Files", hint: "Documents, links and addresses", icon: Paperclip },
   { href: "/notifications", label: "Notifications", hint: "Alerts, quiet hours and history", icon: Bell },
+  { href: "/guide", label: "Guide", hint: "Where to find things and what they do", icon: CircleHelp },
 ];
 
 function Avatar({ name, size }: { name: string; size: "lg" | "sm" }) {
